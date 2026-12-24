@@ -3,7 +3,11 @@
 A dark Antigravity UI theme set across the volcanic plains of Gorgoroth — obsidian surfaces, ember-orange accents, and a moody animated backdrop featuring Mount Doom, Barad-dûr, drifting storm clouds, and tiny torch-lit orc patrols marching across the valley.
 
 > **Where's Light Mode?**
-> *One does not simply put a light mode in Mordor.* This theme is dark mode only — if you're looking for sunshine, try the Shire.
+> *One does not simply put a light mode in Mordor.* This theme is dark mode only — if you're looking for sunshine, wander over to [The Shire](https://github.com/devicenul/shire-theme-agy).
+
+![Plains of Mordor — Dark](docs/preview-dark.jpg)
+
+*Static preview of the backdrop — inside Antigravity, the caldera breathes, the Eye sweeps, storm clouds drift across the moon, and tiny torch-lit orc patrols march across the valley.*
 
 ## What's Inside
 
@@ -18,7 +22,7 @@ A dark Antigravity UI theme set across the volcanic plains of Gorgoroth — obsi
 
 ### Option 1: From a Release Zip (Easiest)
 
-1. Grab `mordor-plains-theme.zip` from the [Releases](https://github.com/devicenul/mordor-agy-theme/releases) page.
+1. Grab `mordor-plains-theme.zip` from the [Releases](https://github.com/devicenul/mordor-agy-theme/releases) page — or if you'd rather have all nine realms of Middle-earth in a single install, grab the all-in-one [Middle-earth Theme Bundle (`devicenul/lotr-agy-theme`)](https://github.com/devicenul/lotr-agy-theme).
 2. Unzip it into your Antigravity plugins folder so you end up with:
    ```text
    ~/.gemini/config/plugins/mordor-plains/
