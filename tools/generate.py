@@ -1,0 +1,702 @@
+#!/usr/bin/env python3
+"""
+Deterministic stdlib-only generator for the Plains of Mordor Antigravity theme plugin.
+
+Outputs:
+  - themes/mordor-dark.json
+  - assets/mordor-chat.svg
+  - assets/mordor-home.svg
+
+Also validates WCAG 2.1 contrast ratios, XML well-formedness, forbidden tokens,
+and the <= 400 KiB SVG byte budget.
+"""
+import base64
+import json
+import os
+import sys
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SRC_IMG = ROOT / "tools" / "source" / "mordor-matte-base.jpg"
+THEMES_DIR = ROOT / "themes"
+ASSETS_DIR = ROOT / "assets"
+SVG_BUDGET_BYTES = 400 * 1024  # 400 KiB soft budget (512 KiB hard cap)
+
+THEME_DARK = {
+    "id": "mordor-dark",
+    "label": "Plains of Mordor",
+    "mode": "dark",
+    "seeds": {
+        "background": "#0d0b0e",
+        "foreground": "#e4e6ed",
+        "primary": "#f9641b",
+        "primaryForeground": "#0d0907",
+        "codeForeground": "#f3c98b",
+        "sidebar": "#120f14",
+        "card": "#17131a",
+        "homeGlow": "#ff551430",
+        "border": "#c8a8981f",
+        "cardBorder": "#d4b4a428",
+        "link": "#8eb8e5",
+        "success": "#74c38e",
+        "warning": "#f0b14b",
+        "error": "#f26b6b",
+        "sidebarStrong": "#09070a",
+        "cardStrong": "#1e1922",
+        "borderStrong": "#e4b89847",
+        "cardBorderStrong": "#f0c4a459",
+    },
+    "syntax": {
+        "comment": "#8c8596",
+        "punctuation": "#a6a0b0",
+        "property": "#8eb8e5",
+        "deleted": "#f26b6b",
+        "inserted": "#74c38e",
+        "tag": "#f9783c",
+        "constant": "#f0b14b",
+        "number": "#f59e56",
+        "string": "#9bc995",
+        "attrName": "#e5c07b",
+        "builtin": "#7dc4d8",
+        "operator": "#d49a6a",
+        "variable": "#e4e6ed",
+        "attrValue": "#9bc995",
+        "keyword": "#c792ea",
+        "function": "#f78c4a",
+        "className": "#f2c97d",
+        "regex": "#e0829d",
+    },
+    "wallpapers": {
+        "home": {
+            "src": "assets/mordor-home.svg",
+            "rendering": "auto",
+            "opacity": 1,
+        },
+        "chat": {
+            "src": "assets/mordor-chat.svg",
+            "rendering": "auto",
+            "opacity": 0.78,
+        },
+    },
+}
+
+
+def rel_luminance(hex_color: str) -> float:
+    h = hex_color.lstrip("#")
+    r, g, b = (int(h[i : i + 2], 16) / 255.0 for i in (0, 2, 4))
+
+    def lin(c: float) -> float:
+        return c / 12.92 if c <= 0.03928 else ((c + 0.055) / 1.055) ** 2.4
+
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast_ratio(fg: str, bg: str) -> float:
+    l1, l2 = rel_luminance(fg), rel_luminance(bg)
+    hi, lo = max(l1, l2), min(l1, l2)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def check_wcag(theme: dict) -> bool:
+    seeds = theme["seeds"]
+    syntax = theme["syntax"]
+    checks = [
+        ("foreground / background", seeds["foreground"], seeds["background"], 4.5),
+        ("foreground / card", seeds["foreground"], seeds["card"], 4.5),
+        ("primaryForeground / primary", seeds["primaryForeground"], seeds["primary"], 4.5),
+        ("codeForeground / background", seeds["codeForeground"], seeds["background"], 3.0),
+        ("codeForeground / card", seeds["codeForeground"], seeds["card"], 3.0),
+        ("link / background", seeds["link"], seeds["background"], 3.0),
+        ("link / card", seeds["link"], seeds["card"], 3.0),
+        ("success / background", seeds["success"], seeds["background"], 3.0),
+        ("success / card", seeds["success"], seeds["card"], 3.0),
+        ("warning / background", seeds["warning"], seeds["background"], 3.0),
+        ("warning / card", seeds["warning"], seeds["card"], 3.0),
+        ("error / background", seeds["error"], seeds["background"], 3.0),
+        ("error / card", seeds["error"], seeds["card"], 3.0),
+        ("syntax.comment / background", syntax["comment"], seeds["background"], 3.0),
+        ("syntax.comment / card", syntax["comment"], seeds["card"], 3.0),
+    ]
+    print(f"WCAG 2.1 Contrast Check ({theme['id']}):")
+    ok = True
+    for name, fg, bg, req in checks:
+        ratio = contrast_ratio(fg, bg)
+        status = "PASS" if ratio >= req else "LOW"
+        if status == "LOW":
+            ok = False
+        print(f"  {status:4s}  {ratio:5.2f}:1 (req >= {req:.1f}:1)  {name} ({fg} on {bg})")
+    return ok
+
+
+def build_orc_patrols():
+    """Generate tiny atmospheric orc patrol silhouettes + flickering torch halos."""
+    patrol_a_members = []
+    scatter = [
+        (-28, -14), (16, -20), (-36, 8), (24, -6),
+        (-18, 22), (30, 14), (-42, -4), (12, 26),
+        (-24, -18), (34, 4), (-14, 18), (22, -16),
+    ]
+    for idx in range(12):
+        row = idx // 2
+        col = idx % 2
+        cls = f"oa-m-{idx}"
+        delay = (idx % 4) * 0.28
+        patrol_a_members.append(
+            f'<g class="{cls}">'
+            f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+            f'<ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/>'
+            f'<ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/>'
+            f'<circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/>'
+            f'</g></g>'
+        )
+
+    patrol_a_torches = """
+      <g class="oa-torch-1">
+        <circle cx="2" cy="-2" r="7.5" fill="url(#torchHalo)" class="torch-flicker" style="mix-blend-mode:screen"/>
+        <circle cx="2" cy="-2" r="1.3" fill="#ffbe6b" class="torch-flicker"/>
+      </g>
+      <g class="oa-torch-2">
+        <circle cx="-22" cy="1" r="6.5" fill="url(#torchHalo)" class="torch-flicker-2" style="mix-blend-mode:screen"/>
+        <circle cx="-22" cy="1" r="1.1" fill="#ffa84d" class="torch-flicker-2"/>
+      </g>
+    """
+
+    patrol_a_css = []
+    for idx in range(12):
+        row = idx // 2
+        col = idx % 2
+        fx = -row * 7.5 + (col * 2.2)
+        fy = col * 4.5 + (row * 0.4)
+        sx, sy = scatter[idx]
+        patrol_a_css.append(
+            f"@keyframes formA{idx}{{"
+            f"0%,6%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}}"
+            f"20%,88%{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.95}}"
+            f"96%,100%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}}}}"
+            f".oa-m-{idx}{{animation:formA{idx} 36s ease-in-out infinite}}"
+        )
+
+    patrol_b_members = []
+    for idx in range(14):
+        row = idx // 2
+        col = idx % 2
+        x = row * 6.0 + col * 1.8
+        y = col * 2.8 - row * 0.25
+        delay = (idx % 5) * 0.24
+        patrol_b_members.append(
+            f'<g transform="translate({x:.1f},{y:.1f})" class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+            f'<ellipse cx="0" cy="0" rx="0.95" ry="1.55" fill="#0b0b10" opacity="0.78"/>'
+            f'</g>'
+        )
+    patrol_b_torches = """
+      <circle cx="0" cy="-1" r="5.5" fill="url(#torchHalo)" class="torch-flicker" style="mix-blend-mode:screen"/>
+      <circle cx="0" cy="-1" r="0.95" fill="#ffb866" class="torch-flicker"/>
+      <circle cx="24" cy="0.5" r="4.8" fill="url(#torchHalo)" class="torch-flicker-2" style="mix-blend-mode:screen"/>
+      <circle cx="24" cy="0.5" r="0.85" fill="#ff9e44" class="torch-flicker-2"/>
+    """
+
+    patrol_c_members = []
+    for idx in range(7):
+        x = -idx * 8.2 + (idx % 2) * 2.0
+        y = (idx % 2) * 4.8
+        delay = (idx % 3) * 0.35
+        patrol_c_members.append(
+            f'<g transform="translate({x:.1f},{y:.1f})" class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+            f'<ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/>'
+            f'<ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/>'
+            f'<circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/>'
+            f'</g>'
+        )
+    patrol_c_torches = """
+      <circle cx="2" cy="-2.5" r="8.5" fill="url(#torchHalo)" class="torch-flicker-2" style="mix-blend-mode:screen"/>
+      <circle cx="2" cy="-2.5" r="1.4" fill="#ffc270" class="torch-flicker-2"/>
+    """
+
+    group_xml = f"""
+    <g id="orc-patrols" filter="url(#orcSoft)">
+      <!-- Patrol B: Distant misty valley column marching west -->
+      <g class="patrol-b-march">
+        {"".join(patrol_b_members)}
+        {patrol_b_torches}
+      </g>
+      <!-- Patrol A: Forms up into 2-abreast column and marches east across Gorgoroth -->
+      <g class="patrol-a-march">
+        {"".join(patrol_a_members)}
+        {patrol_a_torches}
+      </g>
+      <!-- Patrol C: Lower-center plain scouts patrolling back and forth -->
+      <g class="patrol-c-march">
+        {"".join(patrol_c_members)}
+        {patrol_c_torches}
+      </g>
+    </g>
+    """
+    return "\n".join(patrol_a_css), group_xml
+
+
+def build_embers():
+    embers = [
+        (268, 255, 1.3, 11.5, -2.0, "e1"),
+        (286, 248, 1.0, 14.2, -5.1, "e2"),
+        (298, 272, 1.2, 12.8, -8.4, "e3"),
+        (252, 268, 0.9, 15.6, -1.3, "e1"),
+        (312, 310, 1.1, 13.4, -6.7, "e2"),
+        (1048, 134, 1.0, 10.8, -3.2, "e3"),
+        (1062, 128, 1.2, 13.0, -7.5, "e1"),
+        (1055, 118, 0.9, 11.9, -4.4, "e2"),
+    ]
+    out = []
+    for x, y, r, dur, delay, cls in embers:
+        out.append(
+            f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff9436" class="ember-{cls}" '
+            f'style="animation-duration:{dur}s;animation-delay:{delay}s;mix-blend-mode:screen"/>'
+        )
+    return "\n      ".join(out)
+
+
+def render_svg(b64_img: str, mode: str) -> str:
+    y_shift = -55 if mode == "home" else 0
+    patrol_a_css, orc_group = build_orc_patrols()
+    embers_xml = build_embers()
+
+    extra_fade = (
+        '<rect x="0" y="540" width="1344" height="216" fill="url(#homeBottomFade)"/>'
+        if mode == "home"
+        else '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
+    )
+
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Soft cinematic Gaussian blurs -->
+    <filter id="blurSoft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <filter id="blurMed" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+    <filter id="blurGlow" x="-35%" y="-35%" width="170%" height="170%">
+      <feGaussianBlur stdDeviation="4.5"/>
+    </filter>
+    <filter id="blurTight" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.6"/>
+    </filter>
+    <filter id="orcSoft" x="-10%" y="-10%" width="120%" height="120%">
+      <feGaussianBlur stdDeviation="0.45"/>
+    </filter>
+    <filter id="mistBlur" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="24"/>
+    </filter>
+
+    <!-- Eerie Moonlight God-Ray Gradients -->
+    <linearGradient id="moonRay1" x1="0%" y1="0%" x2="22%" y2="100%">
+      <stop offset="0%" stop-color="#c8e2fa" stop-opacity="0.26"/>
+      <stop offset="38%" stop-color="#96bce0" stop-opacity="0.11"/>
+      <stop offset="80%" stop-color="#769cc4" stop-opacity="0.03"/>
+      <stop offset="100%" stop-color="#769cc4" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="moonRay2" x1="15%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d4e8fc" stop-opacity="0.20"/>
+      <stop offset="45%" stop-color="#8fb4da" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#6b8eb5" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="moonHaloGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e2f0ff" stop-opacity="0.42"/>
+      <stop offset="38%" stop-color="#9ec2e6" stop-opacity="0.18"/>
+      <stop offset="75%" stop-color="#6a8eb8" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#6a8eb8" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Mount Doom Magma and Lava Gradients -->
+    <radialGradient id="calderaGlow" cx="50%" cy="60%" r="50%">
+      <stop offset="0%" stop-color="#ffaa3b" stop-opacity="0.72"/>
+      <stop offset="35%" stop-color="#ff4810" stop-opacity="0.42"/>
+      <stop offset="72%" stop-color="#b81a06" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#6e0a02" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lavaFlowGrad" x1="0%" y1="0%" x2="30%" y2="100%">
+      <stop offset="0%" stop-color="#ffd26a"/>
+      <stop offset="30%" stop-color="#ff6e1a"/>
+      <stop offset="75%" stop-color="#d92408"/>
+      <stop offset="100%" stop-color="#6b0c04" stop-opacity="0.2"/>
+    </linearGradient>
+
+    <!-- Eye of Sauron Fiery Gradients -->
+    <radialGradient id="eyeCorona" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff0a6" stop-opacity="0.95"/>
+      <stop offset="20%" stop-color="#ff9922" stop-opacity="0.88"/>
+      <stop offset="48%" stop-color="#e83b08" stop-opacity="0.52"/>
+      <stop offset="78%" stop-color="#8f1202" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4a0600" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="eyeIris" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff4b8"/>
+      <stop offset="35%" stop-color="#ffaa22"/>
+      <stop offset="72%" stop-color="#e63e06"/>
+      <stop offset="100%" stop-color="#7a0d02" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="eyeBeamWide" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff9f2e" stop-opacity="0.55"/>
+      <stop offset="22%" stop-color="#ff5e12" stop-opacity="0.24"/>
+      <stop offset="60%" stop-color="#d43008" stop-opacity="0.09"/>
+      <stop offset="100%" stop-color="#8f1404" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="eyeBeamCore" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffe082" stop-opacity="0.72"/>
+      <stop offset="28%" stop-color="#ff7a1c" stop-opacity="0.26"/>
+      <stop offset="70%" stop-color="#d43008" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#9e1804" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="beamGroundPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7e24" stop-opacity="0.34"/>
+      <stop offset="50%" stop-color="#cc330a" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#801204" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Orc Torch Halo -->
+    <radialGradient id="torchHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd584" stop-opacity="0.88"/>
+      <stop offset="35%" stop-color="#ff7a1c" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#b82406" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- Valley Mist and Surface Vignettes -->
+    <radialGradient id="mistGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7c96b4" stop-opacity="0.16"/>
+      <stop offset="65%" stop-color="#586c84" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#2a3444" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#0d0b0e" stop-opacity="0"/>
+      <stop offset="48%" stop-color="#0d0b0e" stop-opacity="0.72"/>
+      <stop offset="82%" stop-color="#0d0b0e" stop-opacity="0.98"/>
+      <stop offset="100%" stop-color="#0d0b0e" stop-opacity="1"/>
+    </linearGradient>
+    <radialGradient id="chatVignette" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#0d0b0e" stop-opacity="0.16"/>
+      <stop offset="68%" stop-color="#0d0b0e" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#08060a" stop-opacity="0.52"/>
+    </radialGradient>
+  </defs>
+
+  <style>
+    /* Eerie Moonlight Shimmer */
+    @keyframes moonPulse {{
+      0%, 100% {{ opacity: 0.58; transform: scale(1); }}
+      50% {{ opacity: 0.92; transform: scale(1.06); }}
+    }}
+    @keyframes rayDriftA {{
+      0%, 100% {{ opacity: 0.42; transform: translateX(0px) skewX(0deg); }}
+      45% {{ opacity: 0.85; transform: translateX(14px) skewX(1.2deg); }}
+      75% {{ opacity: 0.52; transform: translateX(-8px) skewX(-0.8deg); }}
+    }}
+    @keyframes rayDriftB {{
+      0%, 100% {{ opacity: 0.35; transform: translateX(0px); }}
+      35% {{ opacity: 0.78; transform: translateX(-12px); }}
+      70% {{ opacity: 0.48; transform: translateX(10px); }}
+    }}
+    @keyframes mistDrift {{
+      0%, 100% {{ transform: translateX(-28px); opacity: 0.45; }}
+      50% {{ transform: translateX(34px); opacity: 0.78; }}
+    }}
+    .moon-halo {{ transform-origin: 495px 168px; animation: moonPulse 15s ease-in-out infinite; }}
+    .ray-a {{ animation: rayDriftA 21s ease-in-out infinite; }}
+    .ray-b {{ animation: rayDriftB 27s ease-in-out infinite; }}
+    .ray-c {{ animation: rayDriftA 31s ease-in-out infinite reverse; }}
+    .mist-veil {{ animation: mistDrift 34s ease-in-out infinite; }}
+
+    /* Mount Doom Caldera, Flickering Cracks and Oozing Lava */
+    @keyframes calderaBreathe {{
+      0%, 100% {{ opacity: 0.48; transform: scale(0.96); }}
+      30% {{ opacity: 0.85; transform: scale(1.05); }}
+      55% {{ opacity: 0.62; transform: scale(1.00); }}
+      78% {{ opacity: 0.96; transform: scale(1.08); }}
+    }}
+    @keyframes crackFlicker1 {{
+      0%, 18%, 100% {{ opacity: 0.14; }}
+      22% {{ opacity: 0.88; }}
+      26% {{ opacity: 0.32; }}
+      31% {{ opacity: 0.96; }}
+      42% {{ opacity: 0.20; }}
+      68% {{ opacity: 0.18; }}
+      74% {{ opacity: 0.72; }}
+      82% {{ opacity: 0.15; }}
+    }}
+    @keyframes crackFlicker2 {{
+      0%, 35%, 100% {{ opacity: 0.12; }}
+      41% {{ opacity: 0.92; }}
+      46% {{ opacity: 0.40; }}
+      52% {{ opacity: 0.82; }}
+      62% {{ opacity: 0.16; }}
+      86% {{ opacity: 0.64; }}
+      93% {{ opacity: 0.14; }}
+    }}
+    @keyframes crackFlicker3 {{
+      0%, 10%, 58%, 100% {{ opacity: 0.10; }}
+      16% {{ opacity: 0.78; }}
+      24% {{ opacity: 0.22; }}
+      66% {{ opacity: 0.95; }}
+      72% {{ opacity: 0.36; }}
+      78% {{ opacity: 0.84; }}
+      88% {{ opacity: 0.12; }}
+    }}
+    @keyframes lavaOoze1 {{
+      from {{ stroke-dashoffset: 180; }}
+      to {{ stroke-dashoffset: 0; }}
+    }}
+    @keyframes lavaOoze2 {{
+      from {{ stroke-dashoffset: 140; }}
+      to {{ stroke-dashoffset: 0; }}
+    }}
+    .caldera-glow {{ transform-origin: 280px 250px; animation: calderaBreathe 8.5s ease-in-out infinite; }}
+    .crack-1 {{ animation: crackFlicker1 8.3s ease-in-out infinite; }}
+    .crack-2 {{ animation: crackFlicker2 11.4s ease-in-out infinite; }}
+    .crack-3 {{ animation: crackFlicker3 13.7s ease-in-out infinite; }}
+    .crack-4 {{ animation: crackFlicker1 15.9s ease-in-out infinite -4.2s; }}
+    .lava-stream-1 {{ stroke-dasharray: 28 32 14 26 22 58; animation: lavaOoze1 19s linear infinite; }}
+    .lava-stream-2 {{ stroke-dasharray: 20 26 12 22 18 42; animation: lavaOoze2 24s linear infinite; }}
+    .lava-stream-3 {{ stroke-dasharray: 16 24 10 20 14 56; animation: lavaOoze2 28s linear infinite -7s; }}
+
+    /* Eye of Sauron and Slow Sweeping Volumetric Beam */
+    @keyframes eyeCoronaPulse {{
+      0%, 100% {{ opacity: 0.76; transform: scale(0.95); }}
+      40% {{ opacity: 1; transform: scale(1.07); }}
+      70% {{ opacity: 0.84; transform: scale(1.01); }}
+    }}
+    @keyframes pupilBreathe {{
+      0%, 100% {{ transform: scaleX(1) scaleY(1); }}
+      50% {{ transform: scaleX(0.76) scaleY(1.05); }}
+    }}
+    @keyframes eyeSweep {{
+      0%, 20% {{ opacity: 0.04; transform: rotate(-16deg); }}
+      27% {{ opacity: 0.78; transform: rotate(-12deg); }}
+      54% {{ opacity: 0.92; transform: rotate(22deg); }}
+      64% {{ opacity: 0.86; transform: rotate(18deg); }}
+      82% {{ opacity: 0.72; transform: rotate(-10deg); }}
+      90%, 100% {{ opacity: 0.04; transform: rotate(-16deg); }}
+    }}
+    @keyframes groundPoolSweep {{
+      0%, 20% {{ opacity: 0; transform: translate(760px, 600px) scale(0.8); }}
+      27% {{ opacity: 0.65; transform: translate(710px, 610px) scale(1); }}
+      54% {{ opacity: 0.90; transform: translate(310px, 595px) scale(1.25); }}
+      64% {{ opacity: 0.82; transform: translate(365px, 605px) scale(1.15); }}
+      82% {{ opacity: 0.62; transform: translate(690px, 615px) scale(0.95); }}
+      90%, 100% {{ opacity: 0; transform: translate(760px, 600px) scale(0.8); }}
+    }}
+    .eye-corona {{ transform-origin: 1054px 122px; animation: eyeCoronaPulse 5.6s ease-in-out infinite; }}
+    .eye-pupil {{ transform-origin: 1054px 122px; animation: pupilBreathe 7.2s ease-in-out infinite; }}
+    .eye-beam {{ transform-origin: 1054px 122px; animation: eyeSweep 32s ease-in-out infinite; }}
+    .beam-pool {{ animation: groundPoolSweep 32s ease-in-out infinite; }}
+
+    /* Floating Embers */
+    @keyframes emberRise1 {{
+      0% {{ transform: translate(0, 0) scale(0.7); opacity: 0; }}
+      15% {{ opacity: 0.85; }}
+      80% {{ opacity: 0.45; }}
+      100% {{ transform: translate(-24px, -110px) scale(0.3); opacity: 0; }}
+    }}
+    @keyframes emberRise2 {{
+      0% {{ transform: translate(0, 0) scale(0.6); opacity: 0; }}
+      20% {{ opacity: 0.75; }}
+      85% {{ opacity: 0.35; }}
+      100% {{ transform: translate(18px, -95px) scale(0.25); opacity: 0; }}
+    }}
+    @keyframes emberRise3 {{
+      0% {{ transform: translate(0, 0) scale(0.8); opacity: 0; }}
+      18% {{ opacity: 0.90; }}
+      100% {{ transform: translate(-10px, -125px) scale(0.2); opacity: 0; }}
+    }}
+    .ember-e1 {{ animation: emberRise1 12s ease-out infinite; }}
+    .ember-e2 {{ animation: emberRise2 14s ease-out infinite; }}
+    .ember-e3 {{ animation: emberRise3 11s ease-out infinite; }}
+
+    /* Orc Patrol Animations */
+    @keyframes orcBob {{
+      0%, 100% {{ transform: translateY(0px); }}
+      50% {{ transform: translateY(-0.85px); }}
+    }}
+    @keyframes torchFlicker {{
+      0%, 100% {{ opacity: 0.65; transform: scale(0.92); }}
+      35% {{ opacity: 1; transform: scale(1.08); }}
+      65% {{ opacity: 0.74; transform: scale(0.96); }}
+    }}
+    @keyframes patrolAMarch {{
+      0%, 22% {{ transform: translate(310px, 608px); opacity: 0.92; }}
+      82% {{ transform: translate(575px, 622px); opacity: 0.92; }}
+      92% {{ transform: translate(595px, 623px); opacity: 0; }}
+      95% {{ transform: translate(310px, 608px); opacity: 0; }}
+      100% {{ transform: translate(310px, 608px); opacity: 0.92; }}
+    }}
+    @keyframes patrolBMarch {{
+      0% {{ transform: translate(765px, 524px); opacity: 0; }}
+      8% {{ opacity: 0.78; }}
+      88% {{ opacity: 0.78; }}
+      100% {{ transform: translate(430px, 512px); opacity: 0; }}
+    }}
+    @keyframes patrolCMarch {{
+      0%, 100% {{ transform: translate(410px, 652px); opacity: 0.92; }}
+      42% {{ transform: translate(550px, 646px); opacity: 0.92; }}
+      54% {{ transform: translate(550px, 646px); opacity: 0.92; }}
+      94% {{ transform: translate(410px, 652px); opacity: 0.92; }}
+    }}
+    .orc-bob {{ animation: orcBob 1.35s ease-in-out infinite; }}
+    .torch-flicker {{ animation: torchFlicker 2.1s ease-in-out infinite; }}
+    .torch-flicker-2 {{ animation: torchFlicker 2.7s ease-in-out infinite -0.9s; }}
+    .patrol-a-march {{ animation: patrolAMarch 36s linear infinite; }}
+    .patrol-b-march {{ animation: patrolBMarch 44s linear infinite; }}
+    .patrol-c-march {{ animation: patrolCMarch 30s ease-in-out infinite; }}
+    {patrol_a_css}
+
+    @media (prefers-reduced-motion: reduce) {{
+      * {{ animation: none !important; }}
+      .eye-beam {{ opacity: 0.42; transform: rotate(8deg); }}
+      .beam-pool {{ opacity: 0.45; transform: translate(480px, 600px); }}
+      .patrol-a-march {{ transform: translate(420px, 614px); opacity: 0.9; }}
+      .patrol-b-march {{ transform: translate(600px, 518px); opacity: 0.75; }}
+      .patrol-c-march {{ transform: translate(470px, 649px); opacity: 0.9; }}
+    }}
+  </style>
+
+  <!-- Deep obsidian base fill -->
+  <rect width="1344" height="756" fill="#0d0b0e"/>
+
+  <g transform="translate(0, {y_shift})">
+    <!-- 1. Photorealistic Film Matte Painting Base -->
+    <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
+
+    <!-- 2. Eerie Moonlight Halo and Streaming Volumetric God-Rays -->
+    <g id="moonlight-fx" style="mix-blend-mode:screen">
+      <circle cx="495" cy="168" r="145" fill="url(#moonHaloGrad)" class="moon-halo" filter="url(#blurSoft)"/>
+      <polygon points="462,188 532,195 660,590 485,595" fill="url(#moonRay1)" class="ray-a" filter="url(#blurSoft)"/>
+      <polygon points="485,180 545,188 795,565 655,580" fill="url(#moonRay1)" class="ray-b" filter="url(#blurSoft)"/>
+      <polygon points="445,192 490,196 420,575 290,560" fill="url(#moonRay2)" class="ray-c" filter="url(#blurSoft)"/>
+      <polygon points="512,186 558,194 915,525 815,545" fill="url(#moonRay1)" class="ray-b" opacity="0.65" filter="url(#blurSoft)"/>
+    </g>
+
+    <!-- 3. Drifting Atmospheric Valley Mist -->
+    <g id="valley-mist" style="mix-blend-mode:screen" filter="url(#mistBlur)">
+      <ellipse cx="640" cy="495" rx="340" ry="44" fill="url(#mistGrad)" class="mist-veil"/>
+      <ellipse cx="480" cy="545" rx="260" ry="32" fill="url(#mistGrad)" class="mist-veil" style="animation-delay:-14s"/>
+    </g>
+
+    <!-- 4. Mount Doom: Pulsing Caldera, Flickering Magma Cracks and Oozing Lava -->
+    <g id="mount-doom-fx" style="mix-blend-mode:screen">
+      <ellipse cx="278" cy="242" rx="76" ry="54" fill="url(#calderaGlow)" class="caldera-glow" filter="url(#blurSoft)"/>
+      <ellipse cx="282" cy="252" rx="28" ry="18" fill="#ff7820" opacity="0.65" class="caldera-glow" filter="url(#blurMed)"/>
+
+      <!-- Main right-flank lava river -->
+      <path d="M 282 252 C 287 268, 294 282, 306 298 C 318 314, 336 330, 341 348 C 345 364, 336 382, 326 398"
+            fill="none" stroke="#ff3808" stroke-width="6.5" stroke-linecap="round" opacity="0.52" filter="url(#blurGlow)"/>
+      <path d="M 282 252 C 287 268, 294 282, 306 298 C 318 314, 336 330, 341 348 C 345 364, 336 382, 326 398"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="2.6" stroke-linecap="round" class="lava-stream-1" filter="url(#blurTight)"/>
+
+      <!-- Secondary central-left lava ooze -->
+      <path d="M 274 256 C 266 274, 256 292, 242 314 C 228 336, 214 358, 198 386"
+            fill="none" stroke="#e62806" stroke-width="5.5" stroke-linecap="round" opacity="0.42" filter="url(#blurGlow)"/>
+      <path d="M 274 256 C 266 274, 256 292, 242 314 C 228 336, 214 358, 198 386"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="2.1" stroke-linecap="round" class="lava-stream-2" filter="url(#blurTight)"/>
+
+      <!-- Far-left slow lava seep -->
+      <path d="M 218 292 C 204 312, 184 334, 168 358 C 156 376, 146 392, 134 410"
+            fill="none" stroke="#d92206" stroke-width="5.0" stroke-linecap="round" opacity="0.38" filter="url(#blurGlow)"/>
+      <path d="M 218 292 C 204 312, 184 334, 168 358 C 156 376, 146 392, 134 410"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="1.9" stroke-linecap="round" class="lava-stream-3" filter="url(#blurTight)"/>
+
+      <!-- Flickering internal magma cracks through basalt rock -->
+      <g class="crack-1">
+        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#ff3808" stroke-width="6" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#ffae42" stroke-width="1.6" stroke-linecap="round" filter="url(#blurTight)"/>
+      </g>
+      <g class="crack-2">
+        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#ff3c0a" stroke-width="6.5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#ffc054" stroke-width="1.8" stroke-linecap="round" filter="url(#blurTight)"/>
+      </g>
+      <g class="crack-3">
+        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#ff3408" stroke-width="5.5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#ffa838" stroke-width="1.5" stroke-linecap="round" filter="url(#blurTight)"/>
+      </g>
+      <g class="crack-4">
+        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#ff2e06" stroke-width="5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#ff9a2e" stroke-width="1.4" stroke-linecap="round" filter="url(#blurTight)"/>
+      </g>
+      <g class="crack-2" style="animation-delay:-5.5s">
+        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#e82606" stroke-width="5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#ff8e28" stroke-width="1.3" stroke-linecap="round" filter="url(#blurTight)"/>
+      </g>
+    </g>
+
+    <!-- 5. Barad-dur: Sweeping Eye of Sauron Volumetric Beam and Ground Illumination -->
+    <g id="eye-sweep-fx" style="mix-blend-mode:screen">
+      <ellipse cx="0" cy="0" rx="145" ry="38" fill="url(#beamGroundPool)" class="beam-pool" filter="url(#blurSoft)"/>
+      <g class="eye-beam">
+        <polygon points="1054,122 340,565 560,720" fill="url(#eyeBeamWide)" filter="url(#blurSoft)"/>
+        <polygon points="1054,122 415,610 495,675" fill="url(#eyeBeamCore)" filter="url(#blurMed)"/>
+      </g>
+    </g>
+
+    <!-- 6. Barad-dur: The Great Eye of Sauron between the Twin Horns (1054, 122) -->
+    <g id="eye-of-sauron">
+      <g class="eye-corona" style="mix-blend-mode:screen">
+        <ellipse cx="1054" cy="122" rx="76" ry="52" fill="url(#eyeCorona)" filter="url(#blurSoft)"/>
+        <ellipse cx="1054" cy="122" rx="40" ry="26" fill="url(#eyeCorona)" filter="url(#blurGlow)"/>
+        <path d="M 1018 122 Q 1054 96 1090 122 Q 1054 148 1018 122 Z" fill="url(#eyeIris)" filter="url(#blurTight)"/>
+        <path d="M 1026 122 Q 1054 103 1082 122 Q 1054 141 1026 122 Z" fill="#ffd970" opacity="0.55" filter="url(#blurTight)"/>
+      </g>
+      <g class="eye-pupil">
+        <path d="M 1054 106 Q 1058.5 122 1054 138 Q 1049.5 122 1054 106 Z" fill="#090404" opacity="0.94"/>
+        <path d="M 1054 108 Q 1056.5 122 1054 136 Q 1051.5 122 1054 108 Z" fill="#000000"/>
+      </g>
+    </g>
+
+    <!-- 7. Tiny Floating Volcanic Embers -->
+    <g id="embers" filter="url(#blurTight)">
+      {embers_xml}
+    </g>
+
+    <!-- 8. Tiny Orc Patrols Forming Up and Marching Across the Middle-Bottom Plains -->
+    {orc_group}
+  </g>
+
+  <!-- 9. Surface-specific edge glaze / Home bottom fade -->
+  {extra_fade}
+</svg>
+"""
+
+
+def main() -> int:
+    if not SRC_IMG.is_file():
+        print(f"ERROR: Missing source matte painting: {SRC_IMG}", file=sys.stderr)
+        return 1
+
+    if not check_wcag(THEME_DARK):
+        print("ERROR: WCAG contrast check failed!", file=sys.stderr)
+        return 1
+
+    THEMES_DIR.mkdir(parents=True, exist_ok=True)
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+
+    theme_path = THEMES_DIR / "mordor-dark.json"
+    theme_json = json.dumps(THEME_DARK, indent=2) + "\n"
+    theme_path.write_text(theme_json, encoding="utf-8")
+    assert len(theme_json.encode("utf-8")) <= 64 * 1024
+    print(f"Wrote {theme_path.relative_to(ROOT)} ({len(theme_json.encode('utf-8')):,} bytes)")
+
+    b64_img = base64.b64encode(SRC_IMG.read_bytes()).decode("ascii")
+    for mode, fname in [("chat", "mordor-chat.svg"), ("home", "mordor-home.svg")]:
+        svg = render_svg(b64_img, mode)
+        out_path = ASSETS_DIR / fname
+        out_path.write_text(svg, encoding="utf-8")
+        sz = out_path.stat().st_size
+        assert sz <= SVG_BUDGET_BYTES, f"{fname} exceeds {SVG_BUDGET_BYTES} bytes: {sz}"
+        assert "<!DOCTYPE" not in svg and "<script" not in svg.lower()
+        assert "prefers-reduced-motion" in svg
+        root = ET.fromstring(svg)
+        assert root.tag == "{http://www.w3.org/2000/svg}svg"
+        print(f"Wrote {out_path.relative_to(ROOT)} ({sz:,} bytes / {sz / 1024:.1f} KiB) - XML OK")
+
+    print("All checks passed.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,0 +1,74 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Regenerate theme and SVGs (WCAG + XML validation)
+        run: |
+          set -euo pipefail
+          python3 -B tools/generate.py | tee generate.log
+          if grep -E '^\s+LOW\b' generate.log; then
+            echo "ERROR: Found LOW WCAG contrast entry!"
+            exit 1
+          fi
+          rm -f generate.log
+
+      - name: Check output files and <= 400 KiB SVG budget
+        run: |
+          set -euo pipefail
+          for f in \
+            themes/mordor-dark.json \
+            assets/mordor-chat.svg \
+            assets/mordor-home.svg; do
+            test -f "$f" || { echo "Missing output file: $f"; exit 1; }
+          done
+          for svg in assets/mordor-chat.svg assets/mordor-home.svg; do
+            sz=$(wc -c < "$svg")
+            echo "$svg: $sz bytes"
+            if [ "$sz" -gt 409600 ]; then
+              echo "ERROR: $svg exceeds 409600-byte (400 KiB) budget ($sz bytes)"
+              exit 1
+            fi
+          done
+
+      - name: Verify generated outputs match committed files
+        run: git diff --exit-code themes/ assets/
+
+  release:
+    needs: verify
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Package runtime plugin zip
+        run: |
+          set -euo pipefail
+          rm -rf dist mordor-plains-theme.zip
+          mkdir -p dist/mordor-plains
+          cp plugin.json README.md dist/mordor-plains/
+          cp -r themes assets dist/mordor-plains/
+          (cd dist && zip -r ../mordor-plains-theme.zip mordor-plains)
+          unzip -l mordor-plains-theme.zip
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" mordor-plains-theme.zip \
+            --title "$GITHUB_REF_NAME" \
+            --generate-notes

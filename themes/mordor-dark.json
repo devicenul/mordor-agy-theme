@@ -1,0 +1,57 @@
+{
+  "id": "mordor-dark",
+  "label": "Plains of Mordor",
+  "mode": "dark",
+  "seeds": {
+    "background": "#0d0b0e",
+    "foreground": "#e4e6ed",
+    "primary": "#f9641b",
+    "primaryForeground": "#0d0907",
+    "codeForeground": "#f3c98b",
+    "sidebar": "#120f14",
+    "card": "#17131a",
+    "homeGlow": "#ff551430",
+    "border": "#c8a8981f",
+    "cardBorder": "#d4b4a428",
+    "link": "#8eb8e5",
+    "success": "#74c38e",
+    "warning": "#f0b14b",
+    "error": "#f26b6b",
+    "sidebarStrong": "#09070a",
+    "cardStrong": "#1e1922",
+    "borderStrong": "#e4b89847",
+    "cardBorderStrong": "#f0c4a459"
+  },
+  "syntax": {
+    "comment": "#8c8596",
+    "punctuation": "#a6a0b0",
+    "property": "#8eb8e5",
+    "deleted": "#f26b6b",
+    "inserted": "#74c38e",
+    "tag": "#f9783c",
+    "constant": "#f0b14b",
+    "number": "#f59e56",
+    "string": "#9bc995",
+    "attrName": "#e5c07b",
+    "builtin": "#7dc4d8",
+    "operator": "#d49a6a",
+    "variable": "#e4e6ed",
+    "attrValue": "#9bc995",
+    "keyword": "#c792ea",
+    "function": "#f78c4a",
+    "className": "#f2c97d",
+    "regex": "#e0829d"
+  },
+  "wallpapers": {
+    "home": {
+      "src": "assets/mordor-home.svg",
+      "rendering": "auto",
+      "opacity": 1
+    },
+    "chat": {
+      "src": "assets/mordor-chat.svg",
+      "rendering": "auto",
+      "opacity": 0.78
+    }
+  }
+}
