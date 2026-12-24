@@ -287,6 +287,84 @@ def render_svg(b64_img: str, mode: str) -> str:
     <filter id="mistBlur" x="-25%" y="-25%" width="150%" height="150%">
       <feGaussianBlur stdDeviation="24"/>
     </filter>
+    <!-- Photorealistic 5-octave fractal-noise storm cloud filters -->
+    <filter id="cloudBillowA" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0082 0.018" numOctaves="5" seed="11" result="rawNoise"/>
+      <!-- Carve dense storm cores + wispy ragged tendrils from fractal noise -->
+      <feColorMatrix in="rawNoise" type="matrix"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                3.4 0 0 0 -0.82" result="cloudAlpha"/>
+      <feComposite in="SourceGraphic" in2="cloudAlpha" operator="in" result="textured"/>
+      <feGaussianBlur in="textured" stdDeviation="1.6"/>
+    </filter>
+    <filter id="cloudBillowB" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.025" numOctaves="5" seed="29" result="rawNoise"/>
+      <feColorMatrix in="rawNoise" type="matrix"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                2.8 0 0 0 -0.88" result="cloudAlpha"/>
+      <feComposite in="SourceGraphic" in2="cloudAlpha" operator="in" result="textured"/>
+      <feGaussianBlur in="textured" stdDeviation="1.5"/>
+    </filter>
+    <filter id="cloudWispLight" x="-25%" y="-35%" width="150%" height="170%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.010 0.022" numOctaves="4" seed="47" result="rawNoise"/>
+      <feColorMatrix in="rawNoise" type="matrix"
+        values="0 0 0 0 0
+                0 0 0 0 0
+                0 0 0 0 0
+                2.4 0 0 0 -0.96" result="cloudAlpha"/>
+      <feComposite in="SourceGraphic" in2="cloudAlpha" operator="in" result="textured"/>
+      <feGaussianBlur in="textured" stdDeviation="2.0"/>
+    </filter>
+
+    <!-- Cloud & Sky Masks (clouds drift in front of moon, behind Barad-dur and mountains) -->
+    <linearGradient id="skyHorizonFade" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="52%" stop-color="#ffffff" stop-opacity="0.96"/>
+      <stop offset="76%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </linearGradient>
+    <mask id="cloudSkyMask">
+      <rect x="0" y="0" width="1344" height="445" fill="url(#skyHorizonFade)"/>
+      <!-- Cut out Barad-dur spire so storm clouds pass behind the Dark Tower -->
+      <path d="M 978 445 L 994 345 L 1000 265 L 1004 195 L 1004 135 L 1008 72 L 1022 104 L 1044 132 L 1064 132 L 1086 104 L 1100 72 L 1104 135 L 1104 195 L 1108 265 L 1114 345 L 1134 445 Z"
+            fill="#000000" filter="url(#blurTight)"/>
+      <!-- Softly protect Mount Doom lower rock slopes -->
+      <path d="M 0 445 L 0 315 L 125 278 L 215 246 L 278 242 L 348 278 L 445 365 L 540 445 Z"
+            fill="#000000" opacity="0.88" filter="url(#blurGlow)"/>
+    </mask>
+    <!-- Soft radial mask around the moon for silver-lining cloud backlight -->
+    <radialGradient id="moonSilverZone" cx="495" cy="168" r="145" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+      <stop offset="42%" stop-color="#ffffff" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="#ffffff" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="moonBacklightMask">
+      <rect x="0" y="0" width="1344" height="445" fill="url(#moonSilverZone)"/>
+    </mask>
+
+    <!-- Storm Cloud Gradients -->
+    <radialGradient id="stormCloudDark" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#070a0f" stop-opacity="1"/>
+      <stop offset="46%" stop-color="#0d121b" stop-opacity="0.94"/>
+      <stop offset="78%" stop-color="#161e2b" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#1d2636" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stormCloudVeil" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0d131d" stop-opacity="0.88"/>
+      <stop offset="54%" stop-color="#182230" stop-opacity="0.58"/>
+      <stop offset="100%" stop-color="#222e40" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="stormCloudSilver" cx="50%" cy="52%" r="50%">
+      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.34"/>
+      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.18"/>
+      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#344a66" stop-opacity="0"/>
+    </radialGradient>
 
     <!-- Eerie Moonlight God-Ray Gradients -->
     <linearGradient id="moonRay1" x1="0%" y1="0%" x2="22%" y2="100%">
@@ -380,10 +458,20 @@ def render_svg(b64_img: str, mode: str) -> str:
   </defs>
 
   <style>
-    /* Eerie Moonlight Shimmer */
+    /* Eerie Moonlight Shimmer (synced with primary 84s moon-occluding cloud bank) */
     @keyframes moonPulse {{
-      0%, 100% {{ opacity: 0.58; transform: scale(1); }}
-      50% {{ opacity: 0.92; transform: scale(1.06); }}
+      0%, 14% {{ opacity: 0.90; transform: scale(1.04); }}
+      34% {{ opacity: 0.42; transform: scale(0.95); }}
+      48% {{ opacity: 0.28; transform: scale(0.92); }}
+      64% {{ opacity: 0.78; transform: scale(1.02); }}
+      82%, 100% {{ opacity: 0.92; transform: scale(1.05); }}
+    }}
+    @keyframes moonRaysOcclusion {{
+      0%, 16% {{ opacity: 0.96; }}
+      38% {{ opacity: 0.48; }}
+      49% {{ opacity: 0.34; }}
+      66% {{ opacity: 0.88; }}
+      100% {{ opacity: 0.96; }}
     }}
     @keyframes rayDriftA {{
       0%, 100% {{ opacity: 0.42; transform: translateX(0px) skewX(0deg); }}
@@ -399,11 +487,46 @@ def render_svg(b64_img: str, mode: str) -> str:
       0%, 100% {{ transform: translateX(-28px); opacity: 0.45; }}
       50% {{ transform: translateX(34px); opacity: 0.78; }}
     }}
-    .moon-halo {{ transform-origin: 495px 168px; animation: moonPulse 15s ease-in-out infinite; }}
+    .moon-halo {{ transform-origin: 495px 168px; animation: moonPulse 84s ease-in-out infinite; }}
+    .moon-rays-wrap {{ animation: moonRaysOcclusion 84s ease-in-out infinite; }}
     .ray-a {{ animation: rayDriftA 21s ease-in-out infinite; }}
     .ray-b {{ animation: rayDriftB 27s ease-in-out infinite; }}
     .ray-c {{ animation: rayDriftA 31s ease-in-out infinite reverse; }}
     .mist-veil {{ animation: mistDrift 34s ease-in-out infinite; }}
+
+    /* Drifting Mordor Storm Clouds (covering and uncovering the moon) */
+    @keyframes cloudHighDrift {{
+      0% {{ transform: translateX(-460px); opacity: 0; }}
+      10% {{ opacity: 0.72; }}
+      88% {{ opacity: 0.72; }}
+      100% {{ transform: translateX(1420px); opacity: 0; }}
+    }}
+    @keyframes cloudMoonCoverA {{
+      0% {{ transform: translateX(-340px); opacity: 0; }}
+      12% {{ opacity: 0.92; }}
+      46% {{ transform: translateX(35px); opacity: 0.96; }}
+      84% {{ opacity: 0.88; }}
+      100% {{ transform: translateX(520px); opacity: 0; }}
+    }}
+    @keyframes cloudMoonCoverB {{
+      0% {{ transform: translateX(-420px); opacity: 0; }}
+      14% {{ opacity: 0.78; }}
+      52% {{ transform: translateX(40px); opacity: 0.84; }}
+      86% {{ opacity: 0.72; }}
+      100% {{ transform: translateX(580px); opacity: 0; }}
+    }}
+    @keyframes cloudMidStrata {{
+      0% {{ transform: translateX(-380px); opacity: 0; }}
+      12% {{ opacity: 0.60; }}
+      86% {{ opacity: 0.60; }}
+      100% {{ transform: translateX(1380px); opacity: 0; }}
+    }}
+    .cloud-high-1 {{ animation: cloudHighDrift 152s linear infinite; }}
+    .cloud-high-2 {{ animation: cloudHighDrift 152s linear infinite -76s; }}
+    .cloud-moon-a {{ animation: cloudMoonCoverA 84s linear infinite; }}
+    .cloud-moon-b {{ animation: cloudMoonCoverB 122s linear infinite -38s; }}
+    .cloud-mid-1 {{ animation: cloudMidStrata 116s linear infinite -24s; }}
+    .cloud-mid-2 {{ animation: cloudMidStrata 116s linear infinite -82s; }}
 
     /* Mount Doom Caldera, Flickering Cracks and Oozing Lava */
     @keyframes calderaBreathe {{
@@ -549,6 +672,14 @@ def render_svg(b64_img: str, mode: str) -> str:
 
     @media (prefers-reduced-motion: reduce) {{
       * {{ animation: none !important; }}
+      .moon-halo {{ opacity: 0.82; transform: scale(1); }}
+      .moon-rays-wrap {{ opacity: 0.85; }}
+      .cloud-high-1 {{ transform: translateX(220px); opacity: 0.55; }}
+      .cloud-high-2 {{ transform: translateX(880px); opacity: 0.50; }}
+      .cloud-moon-a {{ transform: translateX(-150px); opacity: 0.75; }}
+      .cloud-moon-b {{ transform: translateX(210px); opacity: 0.60; }}
+      .cloud-mid-1 {{ transform: translateX(180px); opacity: 0.45; }}
+      .cloud-mid-2 {{ transform: translateX(760px); opacity: 0.42; }}
       .eye-beam {{ opacity: 0.42; transform: rotate(8deg); }}
       .beam-pool {{ opacity: 0.45; transform: translate(480px, 600px); }}
       .patrol-a-march {{ transform: translate(420px, 614px); opacity: 0.9; }}
@@ -565,12 +696,63 @@ def render_svg(b64_img: str, mode: str) -> str:
     <image href="data:image/jpeg;base64,{b64_img}" x="0" y="0" width="1344" height="756" preserveAspectRatio="none"/>
 
     <!-- 2. Eerie Moonlight Halo and Streaming Volumetric God-Rays -->
-    <g id="moonlight-fx" style="mix-blend-mode:screen">
+    <g id="moonlight-fx" class="moon-rays-wrap" style="mix-blend-mode:screen">
       <circle cx="495" cy="168" r="145" fill="url(#moonHaloGrad)" class="moon-halo" filter="url(#blurSoft)"/>
       <polygon points="462,188 532,195 660,590 485,595" fill="url(#moonRay1)" class="ray-a" filter="url(#blurSoft)"/>
       <polygon points="485,180 545,188 795,565 655,580" fill="url(#moonRay1)" class="ray-b" filter="url(#blurSoft)"/>
       <polygon points="445,192 490,196 420,575 290,560" fill="url(#moonRay2)" class="ray-c" filter="url(#blurSoft)"/>
       <polygon points="512,186 558,194 915,525 815,545" fill="url(#moonRay1)" class="ray-b" opacity="0.65" filter="url(#blurSoft)"/>
+    </g>
+
+    <!-- 2b. Drifting Storm Clouds (passing in front of the moon, behind Barad-dur) -->
+    <g id="storm-clouds-fx" mask="url(#cloudSkyMask)">
+      <!-- High-altitude brooding storm stratus -->
+      <g class="cloud-high-1" filter="url(#cloudBillowA)">
+        <ellipse cx="140" cy="68" rx="280" ry="74" fill="url(#stormCloudVeil)"/>
+        <ellipse cx="320" cy="96" rx="220" ry="58" fill="url(#stormCloudDark)" opacity="0.85"/>
+        <ellipse cx="40" cy="112" rx="190" ry="48" fill="url(#stormCloudVeil)" opacity="0.78"/>
+      </g>
+      <g class="cloud-high-2" filter="url(#cloudBillowB)">
+        <ellipse cx="120" cy="86" rx="290" ry="68" fill="url(#stormCloudVeil)"/>
+        <ellipse cx="290" cy="58" rx="215" ry="54" fill="url(#stormCloudDark)" opacity="0.82"/>
+      </g>
+
+      <!-- Primary Moon-Occluding Storm Bank (billowy multi-lobe cloud covering & uncovering the moon on an 84s cycle) -->
+      <g class="cloud-moon-a" filter="url(#cloudBillowA)">
+        <ellipse cx="430" cy="162" rx="155" ry="64" fill="url(#stormCloudDark)"/>
+        <ellipse cx="505" cy="148" rx="125" ry="56" fill="url(#stormCloudDark)" opacity="0.96"/>
+        <ellipse cx="480" cy="192" rx="145" ry="48" fill="url(#stormCloudDark)" opacity="0.94"/>
+        <ellipse cx="375" cy="186" rx="115" ry="42" fill="url(#stormCloudVeil)" opacity="0.88"/>
+        <ellipse cx="585" cy="176" rx="120" ry="44" fill="url(#stormCloudVeil)" opacity="0.82"/>
+      </g>
+
+      <!-- Secondary Moon-Veiling Wisp (122s coprime cycle for organic non-repeating eclipses) -->
+      <g class="cloud-moon-b" filter="url(#cloudBillowB)">
+        <ellipse cx="455" cy="144" rx="150" ry="50" fill="url(#stormCloudVeil)"/>
+        <ellipse cx="540" cy="178" rx="135" ry="44" fill="url(#stormCloudDark)" opacity="0.82"/>
+        <ellipse cx="390" cy="170" rx="110" ry="38" fill="url(#stormCloudVeil)" opacity="0.76"/>
+      </g>
+
+      <!-- Moonlit Silver-Lining Rim Glow (subtle backlit tendrils ONLY as clouds cross the moon) -->
+      <g mask="url(#moonBacklightMask)" style="mix-blend-mode:screen">
+        <g class="cloud-moon-a" filter="url(#cloudWispLight)">
+          <ellipse cx="455" cy="156" rx="135" ry="48" fill="url(#stormCloudSilver)"/>
+          <ellipse cx="525" cy="182" rx="115" ry="38" fill="url(#stormCloudSilver)" opacity="0.8"/>
+        </g>
+        <g class="cloud-moon-b" filter="url(#cloudWispLight)">
+          <ellipse cx="485" cy="162" rx="130" ry="40" fill="url(#stormCloudSilver)" opacity="0.68"/>
+        </g>
+      </g>
+
+      <!-- Mid-sky drifting ash & cloud wisps -->
+      <g class="cloud-mid-1" filter="url(#cloudWispLight)">
+        <ellipse cx="140" cy="276" rx="280" ry="54" fill="url(#stormCloudVeil)"/>
+        <ellipse cx="310" cy="308" rx="220" ry="42" fill="url(#stormCloudVeil)" opacity="0.75"/>
+      </g>
+      <g class="cloud-mid-2" filter="url(#cloudWispLight)">
+        <ellipse cx="160" cy="252" rx="260" ry="48" fill="url(#stormCloudVeil)"/>
+        <ellipse cx="340" cy="290" rx="210" ry="38" fill="url(#stormCloudVeil)" opacity="0.72"/>
+      </g>
     </g>
 
     <!-- 3. Drifting Atmospheric Valley Mist -->
