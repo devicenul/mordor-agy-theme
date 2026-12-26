@@ -53,7 +53,7 @@
       <stop offset="76%" stop-color="#ffffff" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </linearGradient>
-    <mask id="cloudSkyMask">
+    <mask id="cloudSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="445">
       <rect x="0" y="0" width="1344" height="445" fill="url(#skyHorizonFade)"/>
       <!-- Cut out Barad-dur spire so storm clouds pass behind the Dark Tower -->
       <path d="M 978 445 L 994 345 L 1000 265 L 1004 195 L 1004 135 L 1008 72 L 1022 104 L 1044 132 L 1064 132 L 1086 104 L 1100 72 L 1104 135 L 1104 195 L 1108 265 L 1114 345 L 1134 445 Z"
@@ -69,7 +69,7 @@
       <stop offset="78%" stop-color="#ffffff" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <mask id="moonBacklightMask">
+    <mask id="moonBacklightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="445">
       <rect x="0" y="0" width="1344" height="445" fill="url(#moonSilverZone)"/>
     </mask>
 
@@ -86,15 +86,15 @@
       <stop offset="100%" stop-color="#222e40" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="stormCloudSilver" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.34"/>
-      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.18"/>
-      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.28"/>
+      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#344a66" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="ashPlumeGrad" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#1e181e" stop-opacity="0.58"/>
-      <stop offset="45%" stop-color="#2c2128" stop-opacity="0.30"/>
-      <stop offset="80%" stop-color="#1a141c" stop-opacity="0.10"/>
+      <stop offset="0%" stop-color="#1e181e" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#2c2128" stop-opacity="0.42"/>
+      <stop offset="80%" stop-color="#1a141c" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#0d0b0e" stop-opacity="0"/>
     </radialGradient>
 
@@ -440,7 +440,19 @@
     .torch-flicker-2 { transform-box: fill-box; transform-origin: center; animation: torchFlicker 2.69s ease-in-out infinite -0.9s; }
     .patrol-a-march { animation: patrolAMarch 79s linear infinite -23s; }
     .patrol-b-march { animation: patrolBMarch 47s linear infinite -23s; }
-    
+        @keyframes patrolCMarch {
+      0%, 100% { transform: translate(405px, 652px); opacity: 0.92; }
+      42% { transform: translate(565px, 646px); opacity: 0.92; }
+      52% { transform: translate(565px, 646px); opacity: 0.92; }
+      94% { transform: translate(405px, 652px); opacity: 0.92; }
+    }
+    @keyframes warbandDust {
+      0%, 100% { transform: translateX(0px) scale(0.92); opacity: 0.42; }
+      50% { transform: translateX(-10px) scale(1.12); opacity: 0.78; }
+    }
+    .patrol-c-march { animation: patrolCMarch 29s ease-in-out infinite -7s; }
+    .warband-dust-a { transform-box: fill-box; transform-origin: center; animation: warbandDust 5.3s ease-in-out infinite -1.1s; }
+    .warband-dust-b { transform-box: fill-box; transform-origin: center; animation: warbandDust 6.7s ease-in-out infinite -3.4s; }
     @keyframes formA0{0%,6%{transform:translate(-28.0px,-14.0px);opacity:.35}18%,88%{transform:translate(0.0px,0.0px);opacity:.95}96%,100%{transform:translate(-28.0px,-14.0px);opacity:.35} }.oa-m-0{animation:formA0 79s ease-in-out infinite -23s}
 @keyframes formA1{0%,6%{transform:translate(16.0px,-20.0px);opacity:.35}18%,88%{transform:translate(2.2px,4.5px);opacity:.95}96%,100%{transform:translate(16.0px,-20.0px);opacity:.35} }.oa-m-1{animation:formA1 79s ease-in-out infinite -23s}
 @keyframes formA2{0%,6%{transform:translate(-36.0px,8.0px);opacity:.35}18%,88%{transform:translate(-7.5px,0.4px);opacity:.95}96%,100%{transform:translate(-36.0px,8.0px);opacity:.35} }.oa-m-2{animation:formA2 79s ease-in-out infinite -23s}
@@ -483,6 +495,8 @@
       .oa-m-10{transform:translate(-37.5px,2.0px);opacity:.92}
       .oa-m-11{transform:translate(-35.3px,6.5px);opacity:.92}
       .patrol-b-march { transform: translate(600px, 518px); opacity: 0.75; }
+      .patrol-c-march { transform: translate(470px, 649px); opacity: 0.9; }
+      .warband-dust-a, .warband-dust-b { opacity: 0.35; transform: none; }
     }
   </style>
 
@@ -578,7 +592,7 @@
     </g>
 
     <!-- 3b. Faint Slow-Rising Volcanic Ash Plume from Mount Doom Caldera -->
-    <g id="volcanic-ash" opacity="0.28">
+    <g id="volcanic-ash" opacity="0.44">
       <g transform="translate(276,236)"><ellipse cx="0" cy="0" rx="48" ry="24" fill="url(#ashPlumeGrad)" class="ash-a" style="animation-duration:23.0s;animation-delay:-4.5s"/></g>
       <g transform="translate(284,242)"><ellipse cx="0" cy="0" rx="56" ry="28" fill="url(#ashPlumeGrad)" class="ash-b" style="animation-duration:29.0s;animation-delay:-13.2s"/></g>
     </g>
@@ -657,7 +671,7 @@
     </g>
 
     <!-- 7. Tiny Floating Volcanic Embers -->
-    <g id="embers" filter="url(#blurTight)">
+    <g id="embers">
       <circle cx="268" cy="255" r="1.3" fill="#ff9436" class="ember-e1" style="animation-duration:11.3s;animation-delay:-2.1s;mix-blend-mode:screen"/>
       <circle cx="298" cy="272" r="1.2" fill="#ff9436" class="ember-e3" style="animation-duration:13.1s;animation-delay:-8.4s;mix-blend-mode:screen"/>
       <circle cx="312" cy="310" r="1.1" fill="#ff9436" class="ember-e2" style="animation-duration:13.7s;animation-delay:-6.7s;mix-blend-mode:screen"/>
@@ -674,10 +688,15 @@
       </g>
       <!-- Patrol A: Rare 12-Uruk-hai warband column (79s prime cycle, 3 torches + banner + dust trail) -->
       <g class="patrol-a-march">
-        
+        <g id="warband-dust" opacity="0.46" class="calm-hide"><ellipse cx="-46" cy="3.5" rx="22" ry="5.5" fill="url(#warbandDustGrad)" class="warband-dust-a"/><ellipse cx="-62" cy="4.2" rx="28" ry="6.8" fill="url(#warbandDustGrad)" class="warband-dust-b"/></g>
         <g class="oa-m-0"><g class="orc-bob" style="animation-delay:-0.00s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-1"><g class="orc-bob" style="animation-delay:-0.28s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-2"><g class="orc-bob" style="animation-delay:-0.56s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-3"><g class="orc-bob" style="animation-delay:-0.84s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-4"><g class="orc-bob" style="animation-delay:-0.00s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-5"><g class="orc-bob" style="animation-delay:-0.28s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-6"><g class="orc-bob" style="animation-delay:-0.56s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-7"><g class="orc-bob" style="animation-delay:-0.84s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-8"><g class="orc-bob" style="animation-delay:-0.00s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-9"><g class="orc-bob" style="animation-delay:-0.28s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-10"><g class="orc-bob" style="animation-delay:-0.56s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g><g class="oa-m-11"><g class="orc-bob" style="animation-delay:-0.84s"><ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/><circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/></g></g>
         <g transform="translate(-14,-1.5)" opacity="0.82"><line x1="0" y1="2.5" x2="0" y2="-9.5" stroke="#141218" stroke-width="0.9"/><path d="M 0 -9.2 L -6.5 -7.4 L -4.8 -5.4 L -7.2 -3.6 L 0 -3.2 Z" fill="#141118" class="banner-wave"/></g>
         <ellipse cx="2" cy="2.8" rx="16" ry="5.4" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/><g transform="translate(2.0,-2.0)"><g class="torch-bob" style="animation-duration:0.71s;animation-delay:-0.15s"><circle cx="0" cy="0" r="7.5" fill="url(#torchHalo)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/><circle cx="0" cy="0" r="1.3" fill="#ffbe6b" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s"/></g></g><g transform="translate(-17.0,0.5)"><g class="torch-bob" style="animation-duration:0.79s;animation-delay:-0.44s"><circle cx="0" cy="0" r="6.6" fill="url(#torchHalo)" class="torch-flicker-2" style="animation-duration:2.57s;animation-delay:-1.41s;mix-blend-mode:screen"/><circle cx="0" cy="0" r="1.15" fill="#ffa84d" class="torch-flicker-2" style="animation-duration:2.57s;animation-delay:-1.41s"/></g></g><g transform="translate(-36.0,2.0)"><g class="torch-bob" style="animation-duration:0.74s;animation-delay:-0.27s"><circle cx="0" cy="0" r="5.8" fill="url(#torchHalo)" class="torch-flicker" style="animation-duration:2.23s;animation-delay:-0.89s;mix-blend-mode:screen"/><circle cx="0" cy="0" r="1.0" fill="#ff9840" class="torch-flicker" style="animation-duration:2.23s;animation-delay:-0.89s"/></g></g>
+      </g>
+      <!-- Patrol C: Fast 3-orc scout pair (1 torch, staggered spacing) patrolling the lower plain -->
+      <g class="patrol-c-march calm-hide">
+        <g transform="translate(0.0,0.0)"><g class="orc-bob" style="animation-delay:-0.00s"><ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/><circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/></g></g><g transform="translate(-11.5,4.4)"><g class="orc-bob" style="animation-delay:-0.31s"><ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/><circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/></g></g><g transform="translate(-22.0,-1.6)"><g class="orc-bob" style="animation-delay:-0.62s"><ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/><ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/><circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/></g></g>
+        <ellipse cx="2" cy="3.0" rx="17" ry="5.8" fill="url(#torchGroundPool)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/><g transform="translate(2.0,-2.5)"><g class="torch-bob" style="animation-duration:0.68s;animation-delay:-0.19s"><circle cx="0" cy="0" r="8.5" fill="url(#torchHalo)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/><circle cx="0" cy="0" r="1.4" fill="#ffc270" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s"/></g></g>
       </g>
     </g>
     

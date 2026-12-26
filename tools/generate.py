@@ -166,13 +166,12 @@ def build_orc_patrols(is_home: bool):
         '<path d="M 0 -9.2 L -6.5 -7.4 L -4.8 -5.4 L -7.2 -3.6 L 0 -3.2 Z" fill="#141118" class="banner-wave"/>'
         "</g>"
     )
+    calm_cls = "" if is_home else ' class="calm-hide"'
     patrol_a_dust = (
-        '<g id="warband-dust" opacity="0.46">'
+        f'<g id="warband-dust" opacity="0.46"{calm_cls}>'
         '<ellipse cx="-46" cy="3.5" rx="22" ry="5.5" fill="url(#warbandDustGrad)" class="warband-dust-a"/>'
         '<ellipse cx="-62" cy="4.2" rx="28" ry="6.8" fill="url(#warbandDustGrad)" class="warband-dust-b"/>'
         "</g>"
-        if is_home
-        else ""
     )
     patrol_a_pool = '<ellipse cx="2" cy="2.8" rx="16" ry="5.4" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/>'
     patrol_a_torches = (
@@ -222,26 +221,25 @@ def build_orc_patrols(is_home: bool):
         + _torch(15.5, 0.5, 4.8, 0.85, "#ff9e44", "torch-flicker-2", 2.83, -1.92, 0.82, -0.53)
     )
 
-    # Patrol C (Home only): Fast 3-orc scout pair (1 torch, staggered spacing, ground glow pool)
-    patrol_c_xml = ""
-    if is_home:
-        scout_coords = [(0.0, 0.0), (-11.5, 4.4), (-22.0, -1.6)]
-        patrol_c_members = []
-        for idx, (x, y) in enumerate(scout_coords):
-            delay = idx * 0.31
-            patrol_c_members.append(
-                f'<g transform="translate({x:.1f},{y:.1f})">'
-                f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
-                f'<ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/>'
-                f'<ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/>'
-                f'<circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/>'
-                f'</g></g>'
-            )
-        patrol_c_pool = '<ellipse cx="2" cy="3.0" rx="17" ry="5.8" fill="url(#torchGroundPool)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/>'
-        patrol_c_torches = patrol_c_pool + _torch(2, -2.5, 8.5, 1.4, "#ffc270", "torch-flicker-2", 2.11, -0.61, 0.68, -0.19)
-        patrol_c_xml = f"""
+    # Patrol C: Fast 3-orc scout pair (1 torch, staggered spacing, ground glow pool)
+    scout_coords = [(0.0, 0.0), (-11.5, 4.4), (-22.0, -1.6)]
+    patrol_c_members = []
+    for idx, (x, y) in enumerate(scout_coords):
+        delay = idx * 0.31
+        patrol_c_members.append(
+            f'<g transform="translate({x:.1f},{y:.1f})">'
+            f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+            f'<ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/>'
+            f'<ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/>'
+            f'<circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/>'
+            f'</g></g>'
+        )
+    patrol_c_pool = '<ellipse cx="2" cy="3.0" rx="17" ry="5.8" fill="url(#torchGroundPool)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/>'
+    patrol_c_torches = patrol_c_pool + _torch(2, -2.5, 8.5, 1.4, "#ffc270", "torch-flicker-2", 2.11, -0.61, 0.68, -0.19)
+    patrol_c_calm_suffix = "" if is_home else " calm-hide"
+    patrol_c_xml = f"""
       <!-- Patrol C: Fast 3-orc scout pair (1 torch, staggered spacing) patrolling the lower plain -->
-      <g class="patrol-c-march">
+      <g class="patrol-c-march{patrol_c_calm_suffix}">
         {"".join(patrol_c_members)}
         {patrol_c_torches}
       </g>"""
@@ -317,7 +315,7 @@ def render_svg(b64_img: str, mode: str) -> str:
     pool_peaks = (0.65, 0.90, 0.82, 0.62) if is_home else (0.24, 0.32, 0.28, 0.22)
     beam_rm = 0.42 if is_home else 0.24
     pool_rm = 0.45 if is_home else 0.25
-    ash_opacity = "0.52" if is_home else "0.28"
+    ash_opacity = "0.68" if is_home else "0.44"
 
     surface_grad = (
         """    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -340,8 +338,7 @@ def render_svg(b64_img: str, mode: str) -> str:
         else '<rect x="0" y="0" width="1344" height="756" fill="url(#chatVignette)"/>'
     )
 
-    patrol_c_css = (
-        """    @keyframes patrolCMarch {
+    patrol_c_css = """    @keyframes patrolCMarch {
       0%, 100% { transform: translate(405px, 652px); opacity: 0.92; }
       42% { transform: translate(565px, 646px); opacity: 0.92; }
       52% { transform: translate(565px, 646px); opacity: 0.92; }
@@ -354,14 +351,9 @@ def render_svg(b64_img: str, mode: str) -> str:
     .patrol-c-march { animation: patrolCMarch 29s ease-in-out infinite -7s; }
     .warband-dust-a { transform-box: fill-box; transform-origin: center; animation: warbandDust 5.3s ease-in-out infinite -1.1s; }
     .warband-dust-b { transform-box: fill-box; transform-origin: center; animation: warbandDust 6.7s ease-in-out infinite -3.4s; }"""
-        if is_home
-        else ""
-    )
     patrol_c_rm = (
         "\n      .patrol-c-march { transform: translate(470px, 649px); opacity: 0.9; }"
         "\n      .warband-dust-a, .warband-dust-b { opacity: 0.35; transform: none; }"
-        if is_home
-        else ""
     )
 
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 756" preserveAspectRatio="xMidYMid slice">
@@ -419,7 +411,7 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="76%" stop-color="#ffffff" stop-opacity="0.45"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </linearGradient>
-    <mask id="cloudSkyMask">
+    <mask id="cloudSkyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="445">
       <rect x="0" y="0" width="1344" height="445" fill="url(#skyHorizonFade)"/>
       <!-- Cut out Barad-dur spire so storm clouds pass behind the Dark Tower -->
       <path d="M 978 445 L 994 345 L 1000 265 L 1004 195 L 1004 135 L 1008 72 L 1022 104 L 1044 132 L 1064 132 L 1086 104 L 1100 72 L 1104 135 L 1104 195 L 1108 265 L 1114 345 L 1134 445 Z"
@@ -435,7 +427,7 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="78%" stop-color="#ffffff" stop-opacity="0.18"/>
       <stop offset="100%" stop-color="#000000" stop-opacity="0"/>
     </radialGradient>
-    <mask id="moonBacklightMask">
+    <mask id="moonBacklightMask" maskUnits="userSpaceOnUse" x="0" y="0" width="1344" height="445">
       <rect x="0" y="0" width="1344" height="445" fill="url(#moonSilverZone)"/>
     </mask>
 
@@ -452,15 +444,15 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="100%" stop-color="#222e40" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="stormCloudSilver" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.34"/>
-      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.18"/>
-      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.52"/>
+      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.28"/>
+      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.10"/>
       <stop offset="100%" stop-color="#344a66" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="ashPlumeGrad" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#1e181e" stop-opacity="0.58"/>
-      <stop offset="45%" stop-color="#2c2128" stop-opacity="0.30"/>
-      <stop offset="80%" stop-color="#1a141c" stop-opacity="0.10"/>
+      <stop offset="0%" stop-color="#1e181e" stop-opacity="0.72"/>
+      <stop offset="45%" stop-color="#2c2128" stop-opacity="0.42"/>
+      <stop offset="80%" stop-color="#1a141c" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#0d0b0e" stop-opacity="0"/>
     </radialGradient>
 
@@ -996,7 +988,7 @@ def render_svg(b64_img: str, mode: str) -> str:
     </g>
 
     <!-- 7. Tiny Floating Volcanic Embers -->
-    <g id="embers" filter="url(#blurTight)">
+    <g id="embers">
       {embers_xml}
     </g>
 
