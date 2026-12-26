@@ -131,7 +131,17 @@ def check_wcag(theme: dict) -> bool:
 
 
 def build_orc_patrols(is_home: bool):
-    """Generate tiny atmospheric orc patrol silhouettes + flickering torch halos."""
+    """Generate differentiated orc patrol silhouettes, banner, dust trail, torch step-bob & ground glow pools."""
+    def _torch(tx, ty, halo_r, core_r, core_fill, fcls, fdur, fdel, bdur, bdel):
+        return (
+            f'<g transform="translate({tx:.1f},{ty:.1f})">'
+            f'<g class="torch-bob" style="animation-duration:{bdur:.2f}s;animation-delay:{bdel:.2f}s">'
+            f'<circle cx="0" cy="0" r="{halo_r}" fill="url(#torchHalo)" class="{fcls}" style="animation-duration:{fdur:.2f}s;animation-delay:{fdel:.2f}s;mix-blend-mode:screen"/>'
+            f'<circle cx="0" cy="0" r="{core_r}" fill="{core_fill}" class="{fcls}" style="animation-duration:{fdur:.2f}s;animation-delay:{fdel:.2f}s"/>'
+            f"</g></g>"
+        )
+
+    # Patrol A: Rare 12-Uruk-hai warband column (prime 79s cycle, 3 torches + faint banner + Home-only low dust trail)
     patrol_a_members = []
     scatter = [
         (-28, -14), (16, -20), (-36, 8), (24, -6),
@@ -150,16 +160,27 @@ def build_orc_patrols(is_home: bool):
             f'</g></g>'
         )
 
-    patrol_a_torches = """
-      <g>
-        <circle cx="2" cy="-2" r="7.5" fill="url(#torchHalo)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/>
-        <circle cx="2" cy="-2" r="1.3" fill="#ffbe6b" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s"/>
-      </g>
-      <g>
-        <circle cx="-22" cy="1" r="6.5" fill="url(#torchHalo)" class="torch-flicker-2" style="animation-duration:2.57s;animation-delay:-1.41s;mix-blend-mode:screen"/>
-        <circle cx="-22" cy="1" r="1.1" fill="#ffa84d" class="torch-flicker-2" style="animation-duration:2.57s;animation-delay:-1.41s"/>
-      </g>
-    """
+    patrol_a_banner = (
+        '<g transform="translate(-14,-1.5)" opacity="0.82">'
+        '<line x1="0" y1="2.5" x2="0" y2="-9.5" stroke="#141218" stroke-width="0.9"/>'
+        '<path d="M 0 -9.2 L -6.5 -7.4 L -4.8 -5.4 L -7.2 -3.6 L 0 -3.2 Z" fill="#141118" class="banner-wave"/>'
+        "</g>"
+    )
+    patrol_a_dust = (
+        '<g id="warband-dust" opacity="0.46">'
+        '<ellipse cx="-46" cy="3.5" rx="22" ry="5.5" fill="url(#warbandDustGrad)" class="warband-dust-a"/>'
+        '<ellipse cx="-62" cy="4.2" rx="28" ry="6.8" fill="url(#warbandDustGrad)" class="warband-dust-b"/>'
+        "</g>"
+        if is_home
+        else ""
+    )
+    patrol_a_pool = '<ellipse cx="2" cy="2.8" rx="16" ry="5.4" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/>'
+    patrol_a_torches = (
+        patrol_a_pool
+        + _torch(2, -2, 7.5, 1.3, "#ffbe6b", "torch-flicker", 1.93, -0.37, 0.71, -0.15)
+        + _torch(-17, 0.5, 6.6, 1.15, "#ffa84d", "torch-flicker-2", 2.57, -1.41, 0.79, -0.44)
+        + _torch(-36, 2.0, 5.8, 1.0, "#ff9840", "torch-flicker", 2.23, -0.89, 0.74, -0.27)
+    )
 
     patrol_a_css = []
     patrol_a_rm = []
@@ -172,53 +193,54 @@ def build_orc_patrols(is_home: bool):
         patrol_a_css.append(
             f"@keyframes formA{idx}{{"
             f"0%,6%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}}"
-            f"20%,88%{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.95}}"
+            f"18%,88%{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.95}}"
             f"96%,100%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}} }}"
-            f".oa-m-{idx}{{animation:formA{idx} 37s ease-in-out infinite -11s}}"
+            f".oa-m-{idx}{{animation:formA{idx} 79s ease-in-out infinite -23s}}"
         )
         patrol_a_rm.append(
             f".oa-m-{idx}{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.92}}"
         )
 
+    # Patrol B: 6-orc standard patrol (2 torches + ground glow pool) in distant valley
     patrol_b_members = []
-    for idx in range(14):
+    for idx in range(6):
         row = idx // 2
         col = idx % 2
-        x = row * 6.0 + col * 1.8
-        y = col * 2.8 - row * 0.25
-        delay = (idx % 5) * 0.24
+        x = row * 6.5 + col * 1.9
+        y = col * 2.9 - row * 0.25
+        delay = (idx % 4) * 0.26
         patrol_b_members.append(
-            f'<g transform="translate({x:.1f},{y:.1f})" class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+            f'<g transform="translate({x:.1f},{y:.1f})">'
+            f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
             f'<ellipse cx="0" cy="0" rx="0.95" ry="1.55" fill="#0b0b10" opacity="0.78"/>'
-            f'</g>'
+            f'</g></g>'
         )
-    patrol_b_torches = """
-      <circle cx="0" cy="-1" r="5.5" fill="url(#torchHalo)" class="torch-flicker" style="animation-duration:2.29s;animation-delay:-0.83s;mix-blend-mode:screen"/>
-      <circle cx="0" cy="-1" r="0.95" fill="#ffb866" class="torch-flicker" style="animation-duration:2.29s;animation-delay:-0.83s"/>
-      <circle cx="24" cy="0.5" r="4.8" fill="url(#torchHalo)" class="torch-flicker-2" style="animation-duration:2.83s;animation-delay:-1.92s;mix-blend-mode:screen"/>
-      <circle cx="24" cy="0.5" r="0.85" fill="#ff9e44" class="torch-flicker-2" style="animation-duration:2.83s;animation-delay:-1.92s"/>
-    """
+    patrol_b_pool = '<ellipse cx="0" cy="2.2" rx="11.5" ry="3.8" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:2.29s;animation-delay:-0.83s;mix-blend-mode:screen"/>'
+    patrol_b_torches = (
+        patrol_b_pool
+        + _torch(0, -1, 5.5, 0.95, "#ffb866", "torch-flicker", 2.29, -0.83, 0.76, -0.22)
+        + _torch(15.5, 0.5, 4.8, 0.85, "#ff9e44", "torch-flicker-2", 2.83, -1.92, 0.82, -0.53)
+    )
 
+    # Patrol C (Home only): Fast 3-orc scout pair (1 torch, staggered spacing, ground glow pool)
     patrol_c_xml = ""
     if is_home:
+        scout_coords = [(0.0, 0.0), (-11.5, 4.4), (-22.0, -1.6)]
         patrol_c_members = []
-        for idx in range(7):
-            x = -idx * 8.2 + (idx % 2) * 2.0
-            y = (idx % 2) * 4.8
-            delay = (idx % 3) * 0.35
+        for idx, (x, y) in enumerate(scout_coords):
+            delay = idx * 0.31
             patrol_c_members.append(
-                f'<g transform="translate({x:.1f},{y:.1f})" class="orc-bob" style="animation-delay:-{delay:.2f}s">'
+                f'<g transform="translate({x:.1f},{y:.1f})">'
+                f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
                 f'<ellipse cx="0" cy="2.0" rx="2.4" ry="1.0" fill="#040306" opacity="0.65"/>'
                 f'<ellipse cx="0" cy="0" rx="1.4" ry="2.6" fill="#07060a" opacity="0.95"/>'
                 f'<circle cx="0" cy="-2.0" r="0.95" fill="#17161e" opacity="0.88"/>'
-                f'</g>'
+                f'</g></g>'
             )
-        patrol_c_torches = """
-      <circle cx="2" cy="-2.5" r="8.5" fill="url(#torchHalo)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/>
-      <circle cx="2" cy="-2.5" r="1.4" fill="#ffc270" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s"/>
-    """
+        patrol_c_pool = '<ellipse cx="2" cy="3.0" rx="17" ry="5.8" fill="url(#torchGroundPool)" class="torch-flicker-2" style="animation-duration:2.11s;animation-delay:-0.61s;mix-blend-mode:screen"/>'
+        patrol_c_torches = patrol_c_pool + _torch(2, -2.5, 8.5, 1.4, "#ffc270", "torch-flicker-2", 2.11, -0.61, 0.68, -0.19)
         patrol_c_xml = f"""
-      <!-- Patrol C: Lower-center plain scouts patrolling back and forth -->
+      <!-- Patrol C: Fast 3-orc scout pair (1 torch, staggered spacing) patrolling the lower plain -->
       <g class="patrol-c-march">
         {"".join(patrol_c_members)}
         {patrol_c_torches}
@@ -227,14 +249,16 @@ def build_orc_patrols(is_home: bool):
     group_opacity = "" if is_home else ' opacity="0.65"'
     group_xml = f"""
     <g id="orc-patrols"{group_opacity}>
-      <!-- Patrol B: Distant misty valley column marching west -->
+      <!-- Patrol B: 6-orc standard patrol (2 torches) marching west across the misty valley -->
       <g class="patrol-b-march">
         {"".join(patrol_b_members)}
         {patrol_b_torches}
       </g>
-      <!-- Patrol A: Forms up into 2-abreast column and marches east across Gorgoroth -->
+      <!-- Patrol A: Rare 12-Uruk-hai warband column (79s prime cycle, 3 torches + banner + dust trail) -->
       <g class="patrol-a-march">
+        {patrol_a_dust}
         {"".join(patrol_a_members)}
+        {patrol_a_banner}
         {patrol_a_torches}
       </g>{patrol_c_xml}
     </g>
@@ -318,17 +342,24 @@ def render_svg(b64_img: str, mode: str) -> str:
 
     patrol_c_css = (
         """    @keyframes patrolCMarch {
-      0%, 100% { transform: translate(410px, 652px); opacity: 0.92; }
-      42% { transform: translate(550px, 646px); opacity: 0.92; }
-      54% { transform: translate(550px, 646px); opacity: 0.92; }
-      94% { transform: translate(410px, 652px); opacity: 0.92; }
+      0%, 100% { transform: translate(405px, 652px); opacity: 0.92; }
+      42% { transform: translate(565px, 646px); opacity: 0.92; }
+      52% { transform: translate(565px, 646px); opacity: 0.92; }
+      94% { transform: translate(405px, 652px); opacity: 0.92; }
     }
-    .patrol-c-march { animation: patrolCMarch 31s ease-in-out infinite -7s; }"""
+    @keyframes warbandDust {
+      0%, 100% { transform: translateX(0px) scale(0.92); opacity: 0.42; }
+      50% { transform: translateX(-10px) scale(1.12); opacity: 0.78; }
+    }
+    .patrol-c-march { animation: patrolCMarch 29s ease-in-out infinite -7s; }
+    .warband-dust-a { transform-box: fill-box; transform-origin: center; animation: warbandDust 5.3s ease-in-out infinite -1.1s; }
+    .warband-dust-b { transform-box: fill-box; transform-origin: center; animation: warbandDust 6.7s ease-in-out infinite -3.4s; }"""
         if is_home
         else ""
     )
     patrol_c_rm = (
         "\n      .patrol-c-march { transform: translate(470px, 649px); opacity: 0.9; }"
+        "\n      .warband-dust-a, .warband-dust-b { opacity: 0.35; transform: none; }"
         if is_home
         else ""
     )
@@ -498,11 +529,21 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="100%" stop-color="#801204" stop-opacity="0"/>
     </radialGradient>
 
-    <!-- Orc Torch Halo -->
+    <!-- Orc Torch Halo, Ground Pool & Warband Dust -->
     <radialGradient id="torchHalo" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#ffd584" stop-opacity="0.88"/>
       <stop offset="35%" stop-color="#ff7a1c" stop-opacity="0.38"/>
       <stop offset="100%" stop-color="#b82406" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="torchGroundPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff983c" stop-opacity="0.40"/>
+      <stop offset="55%" stop-color="#cc420c" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#5c1204" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="warbandDustGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#4e4650" stop-opacity="0.46"/>
+      <stop offset="58%" stop-color="#352e38" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#1a161e" stop-opacity="0"/>
     </radialGradient>
 
     <!-- Valley Mist and Surface Vignette -->
@@ -728,15 +769,23 @@ def render_svg(b64_img: str, mode: str) -> str:
       0%, 100% {{ transform: translateY(0px); }}
       50% {{ transform: translateY(-0.85px); }}
     }}
+    @keyframes torchBob {{
+      0%, 100% {{ transform: translateY(0px); }}
+      50% {{ transform: translateY(-1.05px); }}
+    }}
+    @keyframes bannerWave {{
+      0%, 100% {{ transform: skewX(0deg) scaleX(1); }}
+      50% {{ transform: skewX(-8deg) scaleX(0.92); }}
+    }}
     @keyframes torchFlicker {{
       0%, 100% {{ opacity: 0.65; transform: scale(0.92); }}
       35% {{ opacity: 1; transform: scale(1.08); }}
       65% {{ opacity: 0.74; transform: scale(0.96); }}
     }}
     @keyframes patrolAMarch {{
-      0%, 22% {{ transform: translate(310px, 608px); opacity: 0.92; }}
-      82% {{ transform: translate(575px, 622px); opacity: 0.92; }}
-      92% {{ transform: translate(595px, 623px); opacity: 0; }}
+      0%, 18% {{ transform: translate(310px, 608px); opacity: 0.92; }}
+      82% {{ transform: translate(585px, 622px); opacity: 0.92; }}
+      92% {{ transform: translate(605px, 623px); opacity: 0; }}
       95% {{ transform: translate(310px, 608px); opacity: 0; }}
       100% {{ transform: translate(310px, 608px); opacity: 0.92; }}
     }}
@@ -747,9 +796,11 @@ def render_svg(b64_img: str, mode: str) -> str:
       100% {{ transform: translate(430px, 512px); opacity: 0; }}
     }}
     .orc-bob {{ animation: orcBob 1.37s ease-in-out infinite; }}
+    .torch-bob {{ animation: torchBob 0.73s ease-in-out infinite; }}
+    .banner-wave {{ transform-box: fill-box; transform-origin: right center; animation: bannerWave 2.71s ease-in-out infinite -0.6s; }}
     .torch-flicker {{ transform-box: fill-box; transform-origin: center; animation: torchFlicker 2.11s ease-in-out infinite; }}
     .torch-flicker-2 {{ transform-box: fill-box; transform-origin: center; animation: torchFlicker 2.69s ease-in-out infinite -0.9s; }}
-    .patrol-a-march {{ animation: patrolAMarch 37s linear infinite -11s; }}
+    .patrol-a-march {{ animation: patrolAMarch 79s linear infinite -23s; }}
     .patrol-b-march {{ animation: patrolBMarch 47s linear infinite -23s; }}
     {patrol_c_css}
     {patrol_a_css}
@@ -874,7 +925,9 @@ def render_svg(b64_img: str, mode: str) -> str:
     <!-- 4. Mount Doom: Pulsing Caldera, Flickering Magma Cracks and Oozing Lava -->
     <g id="mount-doom-fx" style="mix-blend-mode:screen">
       <ellipse cx="278" cy="242" rx="76" ry="54" fill="url(#calderaGlow)" class="caldera-glow-1"/>
-      <ellipse cx="282" cy="252" rx="28" ry="18" fill="#ff7820" opacity="0.65" class="caldera-glow-2" filter="url(#blurMed)"/>
+      <g opacity="0.65">
+        <ellipse cx="282" cy="252" rx="28" ry="18" fill="#ff7820" class="caldera-glow-2" filter="url(#blurMed)"/>
+      </g>
 
       <!-- Main right-flank lava river -->
       <path d="M 282 252 C 287 268, 294 282, 306 298 C 318 314, 336 330, 341 348 C 345 364, 336 382, 326 398"
