@@ -51,7 +51,7 @@
     "chat": {
       "src": "assets/mordor-chat.svg",
       "rendering": "auto",
-      "opacity": 0.78
+      "opacity": 0.64
     }
   }
 }

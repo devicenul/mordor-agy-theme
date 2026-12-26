@@ -12,8 +12,8 @@ A dark Antigravity UI theme set across the volcanic plains of Gorgoroth — obsi
 ## What's Inside
 
 - **Obsidian & Ember Palette (`mordor-dark`)** — Deep volcanic obsidian (`#0d0b0e`), basalt cards (`#17131a`), ash-silver text (`#e4e6ed`), molten ember primary accents (`#f9641b`), torchlight-gold inline code (`#f3c98b`), and moonlight-blue links (`#8eb8e5`). Every text and accent pair clears WCAG 2.1 contrast checks.
-- **Animated Home & Chat Backdrops** — Two lightweight CSS-animated SVGs (`~206 KiB` each, no JavaScript, full `prefers-reduced-motion` support):
-  - **Mount Doom** with a breathing caldera glow, flickering magma cracks, and slow-oozing lava streams.
+- **Animated Home & Chat Backdrops** — Two lightweight CSS-animated SVGs (`~205–209 KiB`, no JavaScript, full `prefers-reduced-motion` support, with a calmer Chat profile):
+  - **Mount Doom** with a breathing caldera glow, faint rising volcanic ash plume, flickering magma cracks, and slow-oozing lava streams.
   - **Barad-dûr & the Eye of Sauron** slowly sweeping a volumetric beam across the plains.
   - **Moon & Drifting Storm Clouds** — Slow-moving layered storm clouds that pass in front of the moon to cover and uncover it (while passing behind Barad-dûr's spire), with moonlight halo and god-rays dimming in sync.
   - **Marching Orc Patrols** — Tiny torch-bearing detachments forming up and patrolling the lower plains.
