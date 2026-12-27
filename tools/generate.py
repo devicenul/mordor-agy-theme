@@ -76,7 +76,7 @@ THEME_DARK = {
         "chat": {
             "src": "assets/mordor-chat.svg",
             "rendering": "auto",
-            "opacity": 0.64,
+            "opacity": 0.72,
         },
     },
 }
@@ -141,63 +141,72 @@ def build_orc_patrols(is_home: bool):
             f"</g></g>"
         )
 
-    # Patrol A: Rare 12-Uruk-hai warband column (prime 79s cycle, 3 torches + faint banner + Home-only low dust trail)
+    # Patrol A: 16-Uruk-hai warband column (prime 79s cycle, 7 staggered torches + backlit ground wash + banner + Home-only dust trail)
     patrol_a_members = []
     scatter = [
         (-28, -14), (16, -20), (-36, 8), (24, -6),
         (-18, 22), (30, 14), (-42, -4), (12, 26),
-        (-24, -18), (34, 4), (-14, 18), (22, -16),
+        (-54, -16), (-64, 10), (-72, -8), (-82, 14),
+        (-48, 20), (-68, -18), (-90, 6), (-98, -10),
     ]
-    for idx in range(12):
+    for idx in range(16):
         cls = f"oa-m-{idx}"
         delay = (idx % 4) * 0.28
         patrol_a_members.append(
             f'<g class="{cls}">'
             f'<g class="orc-bob" style="animation-delay:-{delay:.2f}s">'
-            f'<ellipse cx="0" cy="1.8" rx="2.1" ry="0.9" fill="#040306" opacity="0.65"/>'
-            f'<ellipse cx="0" cy="0" rx="1.25" ry="2.2" fill="#09080c" opacity="0.92"/>'
-            f'<circle cx="0" cy="-1.6" r="0.85" fill="#14131a" opacity="0.85"/>'
+            f'<ellipse cx="0" cy="1.9" rx="2.2" ry="0.95" fill="#040306" opacity="0.68"/>'
+            f'<ellipse cx="0" cy="0" rx="1.3" ry="2.3" fill="#09080c" opacity="0.94"/>'
+            f'<circle cx="0" cy="-1.7" r="0.9" fill="#181620" opacity="0.88"/>'
             f'</g></g>'
         )
 
     patrol_a_banner = (
-        '<g transform="translate(-14,-1.5)" opacity="0.82">'
-        '<line x1="0" y1="2.5" x2="0" y2="-9.5" stroke="#141218" stroke-width="0.9"/>'
-        '<path d="M 0 -9.2 L -6.5 -7.4 L -4.8 -5.4 L -7.2 -3.6 L 0 -3.2 Z" fill="#141118" class="banner-wave"/>'
+        '<g transform="translate(-14,-1.5)" opacity="0.88">'
+        '<line x1="0" y1="2.5" x2="0" y2="-10.5" stroke="#181520" stroke-width="0.95"/>'
+        '<path d="M 0 -10.2 L -7.2 -8.2 L -5.2 -6.0 L -7.8 -4.0 L 0 -3.5 Z" fill="#1c1418" stroke="#4a2820" stroke-width="0.3" class="banner-wave"/>'
         "</g>"
     )
     calm_cls = "" if is_home else ' class="calm-hide"'
     patrol_a_dust = (
-        f'<g id="warband-dust" opacity="0.46"{calm_cls}>'
-        '<ellipse cx="-46" cy="3.5" rx="22" ry="5.5" fill="url(#warbandDustGrad)" class="warband-dust-a"/>'
-        '<ellipse cx="-62" cy="4.2" rx="28" ry="6.8" fill="url(#warbandDustGrad)" class="warband-dust-b"/>'
+        f'<g id="warband-dust" opacity="0.54"{calm_cls}>'
+        '<ellipse cx="-78" cy="4.0" rx="30" ry="6.2" fill="url(#warbandDustGrad)" class="warband-dust-a"/>'
+        '<ellipse cx="-102" cy="4.8" rx="36" ry="7.4" fill="url(#warbandDustGrad)" class="warband-dust-b"/>'
         "</g>"
     )
-    patrol_a_pool = '<ellipse cx="2" cy="2.8" rx="16" ry="5.4" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/>'
+    patrol_a_pool = (
+        '<ellipse cx="-4" cy="3.0" rx="24" ry="6.2" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:1.93s;animation-delay:-0.37s;mix-blend-mode:screen"/>'
+        '<ellipse cx="-42" cy="3.6" rx="28" ry="6.8" fill="url(#torchGroundPool)" class="torch-flicker-2" style="animation-duration:2.57s;animation-delay:-1.41s;mix-blend-mode:screen"/>'
+        '<ellipse cx="-80" cy="4.2" rx="24" ry="6.2" fill="url(#torchGroundPool)" class="torch-flicker" style="animation-duration:2.23s;animation-delay:-0.89s;mix-blend-mode:screen"/>'
+    )
     patrol_a_torches = (
         patrol_a_pool
-        + _torch(2, -2, 7.5, 1.3, "#ffbe6b", "torch-flicker", 1.93, -0.37, 0.71, -0.15)
-        + _torch(-17, 0.5, 6.6, 1.15, "#ffa84d", "torch-flicker-2", 2.57, -1.41, 0.79, -0.44)
-        + _torch(-36, 2.0, 5.8, 1.0, "#ff9840", "torch-flicker", 2.23, -0.89, 0.74, -0.27)
+        + _torch(6, -2.2, 8.8, 1.55, "#ffd082", "torch-flicker", 1.93, -0.37, 0.71, -0.15)
+        + _torch(-10, 1.2, 7.8, 1.35, "#ffbc66", "torch-flicker-2", 2.57, -1.41, 0.79, -0.44)
+        + _torch(-26, -1.0, 8.2, 1.45, "#ffc674", "torch-flicker", 2.23, -0.89, 0.74, -0.27)
+        + _torch(-42, 2.0, 7.6, 1.30, "#ffb45a", "torch-flicker-2", 2.71, -0.62, 0.81, -0.53)
+        + _torch(-58, -0.6, 7.8, 1.35, "#ffbe68", "torch-flicker", 2.09, -1.78, 0.73, -0.19)
+        + _torch(-74, 2.2, 7.2, 1.25, "#ffaa4e", "torch-flicker-2", 2.41, -1.12, 0.77, -0.38)
+        + _torch(-90, 0.2, 6.8, 1.15, "#ff9e44", "torch-flicker", 2.63, -0.45, 0.83, -0.61)
     )
 
     patrol_a_css = []
     patrol_a_rm = []
-    for idx in range(12):
+    for idx in range(16):
         row = idx // 2
         col = idx % 2
-        fx = -row * 7.5 + (col * 2.2)
-        fy = col * 4.5 + (row * 0.4)
+        fx = 4 - row * 12.6 + (col * 3.0)
+        fy = col * 4.4 + (row * 0.35)
         sx, sy = scatter[idx]
         patrol_a_css.append(
             f"@keyframes formA{idx}{{"
             f"0%,6%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}}"
-            f"18%,88%{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.95}}"
+            f"16%,88%{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.96}}"
             f"96%,100%{{transform:translate({sx:.1f}px,{sy:.1f}px);opacity:.35}} }}"
             f".oa-m-{idx}{{animation:formA{idx} 79s ease-in-out infinite -23s}}"
         )
         patrol_a_rm.append(
-            f".oa-m-{idx}{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.92}}"
+            f".oa-m-{idx}{{transform:translate({fx:.1f}px,{fy:.1f}px);opacity:.94}}"
         )
 
     # Patrol B: 6-orc standard patrol (2 torches + ground glow pool) in distant valley
@@ -265,41 +274,69 @@ def build_orc_patrols(is_home: bool):
 
 
 def build_embers(is_home: bool):
+    # Rising Mount Doom volcanic embers (core + soft halo so they read cleanly; none on the Eye)
     embers = [
-        (268, 255, 1.3, 11.3, -2.1, "e1"),
-        (286, 248, 1.0, 14.9, -5.3, "e2"),
-        (298, 272, 1.2, 13.1, -8.4, "e3"),
-        (252, 268, 0.9, 15.7, -1.4, "e1"),
-        (312, 310, 1.1, 13.7, -6.7, "e2"),
-        (1048, 134, 1.0, 10.9, -3.2, "e3"),
-        (1062, 128, 1.2, 12.7, -7.5, "e1"),
-        (1055, 118, 0.9, 11.9, -4.4, "e2"),
+        (268, 255, 1.5, 11.3, -2.1, "e1"),
+        (286, 248, 1.4, 14.9, -5.3, "e2"),
+        (298, 272, 1.6, 13.1, -8.4, "e3"),
+        (252, 268, 1.3, 15.7, -1.4, "e1"),
+        (312, 310, 1.5, 13.7, -6.7, "e2"),
+        (238, 286, 1.4, 16.3, -10.2, "e3"),
     ]
-    selected = embers if is_home else embers[::2]
+    selected = embers if is_home else embers[:4]
     out = []
     for x, y, r, dur, delay, cls in selected:
+        halo_r = r * 2.8
         out.append(
-            f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff9436" class="ember-{cls}" '
-            f'style="animation-duration:{dur}s;animation-delay:{delay}s;mix-blend-mode:screen"/>'
+            f'<g transform="translate({x},{y})">'
+            f'<g class="ember-{cls}" style="animation-duration:{dur}s;animation-delay:{delay}s;mix-blend-mode:screen">'
+            f'<circle cx="0" cy="0" r="{halo_r:.1f}" fill="url(#emberHalo)"/>'
+            f'<circle cx="0" cy="0" r="{r:.1f}" fill="#ffaa44"/>'
+            f"</g></g>"
         )
     return "\n      ".join(out)
 
 
 def build_ash_plume(is_home: bool) -> str:
-    """Faint slow-rising volcanic ash plume drifting upward from Mount Doom's caldera."""
+    """Subtle crater-underlit volcanic ash wisps drifting up-left with Mount Doom's plume + sparse drifting ash specks."""
     puffs = [
-        (276, 236, 48, 24, 23.0, -4.5, "ash-a"),
-        (284, 242, 56, 28, 29.0, -13.2, "ash-b"),
-        (270, 238, 44, 22, 37.0, -24.8, "ash-a"),
+        (274, 234, 50, 25, 23.0, -4.5, "ash-a"),
+        (282, 240, 58, 28, 29.0, -13.2, "ash-b"),
+        (266, 236, 46, 23, 37.0, -24.8, "ash-a"),
     ]
-    selected = puffs if is_home else puffs[:2]
-    return "\n      ".join(
+    selected_puffs = puffs if is_home else puffs[:2]
+    puff_xml = [
         f'<g transform="translate({x},{y})">'
         f'<ellipse cx="0" cy="0" rx="{rx}" ry="{ry}" fill="url(#ashPlumeGrad)" class="{cls}" '
         f'style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s"/>'
         f"</g>"
-        for x, y, rx, ry, dur, delay, cls in selected
-    )
+        for x, y, rx, ry, dur, delay, cls in selected_puffs
+    ]
+    # Sparse drifting ash specks across the Mordor sky
+    flakes = [
+        (190, 145, 1.5, 21.0, -3.2, "flake-a"),
+        (340, 118, 1.3, 25.0, -9.4, "flake-b"),
+        (460, 210, 1.4, 29.0, -14.1, "flake-a"),
+        (610, 162, 1.2, 23.0, -6.8, "flake-b"),
+        (740, 248, 1.5, 27.0, -18.5, "flake-a"),
+        (860, 185, 1.3, 31.0, -11.3, "flake-b"),
+        (295, 198, 1.6, 19.0, -5.7, "flake-a"),
+        (530, 295, 1.3, 26.0, -20.2, "flake-b"),
+        (685, 315, 1.4, 28.0, -8.9, "flake-a"),
+        (940, 265, 1.2, 24.0, -15.6, "flake-b"),
+        (155, 235, 1.5, 22.0, -12.4, "flake-a"),
+        (410, 155, 1.3, 30.0, -22.7, "flake-b"),
+    ]
+    selected_flakes = flakes if is_home else flakes[::2]
+    flake_xml = [
+        f'<g transform="translate({x},{y})">'
+        f'<g class="{cls}" style="animation-duration:{dur:.1f}s;animation-delay:{delay:.1f}s">'
+        f'<circle cx="0" cy="0" r="{r * 2.5:.1f}" fill="url(#ashFlakeHalo)"/>'
+        f'<circle cx="0" cy="0" r="{r:.1f}" fill="#9a9098" opacity="0.58"/>'
+        f"</g></g>"
+        for x, y, r, dur, delay, cls in selected_flakes
+    ]
+    return "\n      ".join(puff_xml + flake_xml)
 
 
 def render_svg(b64_img: str, mode: str) -> str:
@@ -309,19 +346,19 @@ def render_svg(b64_img: str, mode: str) -> str:
     embers_xml = build_embers(is_home)
     ash_xml = build_ash_plume(is_home)
 
-    crack_hi = (0.88, 0.96, 0.72, 0.92, 0.82, 0.64, 0.78, 0.95, 0.84) if is_home else (0.46, 0.50, 0.38, 0.48, 0.42, 0.34, 0.40, 0.50, 0.44)
-    crack_rm = 0.42 if is_home else 0.28
-    beam_peaks = (0.78, 0.92, 0.86, 0.72) if is_home else (0.28, 0.35, 0.32, 0.25)
-    pool_peaks = (0.65, 0.90, 0.82, 0.62) if is_home else (0.24, 0.32, 0.28, 0.22)
-    beam_rm = 0.42 if is_home else 0.24
-    pool_rm = 0.45 if is_home else 0.25
-    ash_opacity = "0.68" if is_home else "0.44"
+    crack_hi = (0.48, 0.54, 0.42, 0.50, 0.46, 0.38, 0.44, 0.52, 0.46) if is_home else (0.36, 0.40, 0.32, 0.38, 0.34, 0.28, 0.32, 0.40, 0.34)
+    crack_rm = 0.36 if is_home else 0.26
+    beam_peaks = (0.56, 0.72, 0.66, 0.50) if is_home else (0.36, 0.48, 0.42, 0.30)
+    pool_peaks = (0.60, 0.76, 0.68, 0.52) if is_home else (0.34, 0.46, 0.40, 0.28)
+    beam_rm = 0.38 if is_home else 0.24
+    pool_rm = 0.40 if is_home else 0.26
+    ash_opacity = "0.74" if is_home else "0.50"
 
     surface_grad = (
         """    <linearGradient id="homeBottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#0d0b0e" stop-opacity="0"/>
-      <stop offset="48%" stop-color="#0d0b0e" stop-opacity="0.72"/>
-      <stop offset="82%" stop-color="#0d0b0e" stop-opacity="0.98"/>
+      <stop offset="40%" stop-color="#0d0b0e" stop-opacity="0.72"/>
+      <stop offset="70%" stop-color="#0d0b0e" stop-opacity="1"/>
       <stop offset="100%" stop-color="#0d0b0e" stop-opacity="1"/>
     </linearGradient>"""
         if is_home
@@ -339,20 +376,21 @@ def render_svg(b64_img: str, mode: str) -> str:
     )
 
     patrol_c_css = """    @keyframes patrolCMarch {
-      0%, 100% { transform: translate(405px, 652px); opacity: 0.92; }
-      42% { transform: translate(565px, 646px); opacity: 0.92; }
-      52% { transform: translate(565px, 646px); opacity: 0.92; }
-      94% { transform: translate(405px, 652px); opacity: 0.92; }
+      0% { transform: translate(405px, 652px); opacity: 0; }
+      8% { opacity: 0.90; }
+      84% { transform: translate(565px, 646px); opacity: 0.90; }
+      92% { transform: translate(578px, 645px); opacity: 0; }
+      96%, 100% { transform: translate(405px, 652px); opacity: 0; }
     }
     @keyframes warbandDust {
       0%, 100% { transform: translateX(0px) scale(0.92); opacity: 0.42; }
       50% { transform: translateX(-10px) scale(1.12); opacity: 0.78; }
     }
-    .patrol-c-march { animation: patrolCMarch 29s ease-in-out infinite -7s; }
+    .patrol-c-march { animation: patrolCMarch 61s linear infinite -17s; }
     .warband-dust-a { transform-box: fill-box; transform-origin: center; animation: warbandDust 5.3s ease-in-out infinite -1.1s; }
     .warband-dust-b { transform-box: fill-box; transform-origin: center; animation: warbandDust 6.7s ease-in-out infinite -3.4s; }"""
     patrol_c_rm = (
-        "\n      .patrol-c-march { transform: translate(470px, 649px); opacity: 0.9; }"
+        "\n      .patrol-c-march { transform: translate(470px, 649px); opacity: 0.85; }"
         "\n      .warband-dust-a, .warband-dust-b { opacity: 0.35; transform: none; }"
     )
 
@@ -431,29 +469,39 @@ def render_svg(b64_img: str, mode: str) -> str:
       <rect x="0" y="0" width="1344" height="445" fill="url(#moonSilverZone)"/>
     </mask>
 
-    <!-- Storm Cloud Gradients -->
+    <!-- Storm Cloud Gradients (lifted toward painted slate night sky for natural atmospheric veils) -->
     <radialGradient id="stormCloudDark" cx="50%" cy="48%" r="50%">
-      <stop offset="0%" stop-color="#070a0f" stop-opacity="1"/>
-      <stop offset="46%" stop-color="#0d121b" stop-opacity="0.94"/>
-      <stop offset="78%" stop-color="#161e2b" stop-opacity="0.58"/>
-      <stop offset="100%" stop-color="#1d2636" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#1e242e" stop-opacity="0.86"/>
+      <stop offset="48%" stop-color="#272e3a" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="#313946" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#384150" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="stormCloudVeil" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#0d131d" stop-opacity="0.88"/>
-      <stop offset="54%" stop-color="#182230" stop-opacity="0.58"/>
-      <stop offset="100%" stop-color="#222e40" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#262d38" stop-opacity="0.68"/>
+      <stop offset="54%" stop-color="#323a48" stop-opacity="0.40"/>
+      <stop offset="100%" stop-color="#3c4656" stop-opacity="0"/>
     </radialGradient>
     <radialGradient id="stormCloudSilver" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#c4defa" stop-opacity="0.52"/>
-      <stop offset="48%" stop-color="#7fa4cc" stop-opacity="0.28"/>
-      <stop offset="82%" stop-color="#4e6e94" stop-opacity="0.10"/>
-      <stop offset="100%" stop-color="#344a66" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#d6e8fc" stop-opacity="0.64"/>
+      <stop offset="48%" stop-color="#96b6d8" stop-opacity="0.36"/>
+      <stop offset="82%" stop-color="#5e7fa6" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#3e5674" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="ashPlumeGrad" cx="50%" cy="52%" r="50%">
-      <stop offset="0%" stop-color="#1e181e" stop-opacity="0.72"/>
-      <stop offset="45%" stop-color="#2c2128" stop-opacity="0.42"/>
-      <stop offset="80%" stop-color="#1a141c" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#0d0b0e" stop-opacity="0"/>
+    <radialGradient id="ashPlumeGrad" cx="50%" cy="56%" r="50%">
+      <stop offset="0%" stop-color="#4d322e" stop-opacity="0.72"/>
+      <stop offset="42%" stop-color="#3c2d30" stop-opacity="0.44"/>
+      <stop offset="78%" stop-color="#29232a" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#161218" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="ashFlakeHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a69ca4" stop-opacity="0.36"/>
+      <stop offset="55%" stop-color="#7c727a" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#4a444c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="emberHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffaa44" stop-opacity="0.62"/>
+      <stop offset="45%" stop-color="#ff5a14" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#a81a04" stop-opacity="0"/>
     </radialGradient>
 
     <!-- Eerie Moonlight God-Ray Gradients -->
@@ -482,11 +530,16 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="72%" stop-color="#b81a06" stop-opacity="0.14"/>
       <stop offset="100%" stop-color="#6e0a02" stop-opacity="0"/>
     </radialGradient>
+    <radialGradient id="calderaCoreGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8c2c" stop-opacity="0.65"/>
+      <stop offset="45%" stop-color="#e8400c" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#7a0e02" stop-opacity="0"/>
+    </radialGradient>
     <linearGradient id="lavaFlowGrad" x1="0%" y1="0%" x2="30%" y2="100%">
-      <stop offset="0%" stop-color="#ffd26a"/>
-      <stop offset="30%" stop-color="#ff6e1a"/>
-      <stop offset="75%" stop-color="#d92408"/>
-      <stop offset="100%" stop-color="#6b0c04" stop-opacity="0.2"/>
+      <stop offset="0%" stop-color="#ff8a2a"/>
+      <stop offset="35%" stop-color="#e84610"/>
+      <stop offset="75%" stop-color="#a81a06"/>
+      <stop offset="100%" stop-color="#540802" stop-opacity="0.15"/>
     </linearGradient>
 
     <!-- Eye of Sauron Fiery Gradients -->
@@ -504,15 +557,17 @@ def render_svg(b64_img: str, mode: str) -> str:
       <stop offset="100%" stop-color="#7a0d02" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="eyeBeamWide" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ff9f2e" stop-opacity="0.55"/>
-      <stop offset="22%" stop-color="#ff5e12" stop-opacity="0.24"/>
-      <stop offset="60%" stop-color="#d43008" stop-opacity="0.09"/>
+      <stop offset="0%" stop-color="#ff9f2e" stop-opacity="0.48"/>
+      <stop offset="28%" stop-color="#ff5e12" stop-opacity="0.24"/>
+      <stop offset="65%" stop-color="#d43008" stop-opacity="0.13"/>
+      <stop offset="88%" stop-color="#a82006" stop-opacity="0.06"/>
       <stop offset="100%" stop-color="#8f1404" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="eyeBeamCore" x1="100%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#ffe082" stop-opacity="0.72"/>
-      <stop offset="28%" stop-color="#ff7a1c" stop-opacity="0.26"/>
-      <stop offset="70%" stop-color="#d43008" stop-opacity="0.06"/>
+      <stop offset="0%" stop-color="#ffe082" stop-opacity="0.62"/>
+      <stop offset="32%" stop-color="#ff7a1c" stop-opacity="0.26"/>
+      <stop offset="68%" stop-color="#d43008" stop-opacity="0.11"/>
+      <stop offset="90%" stop-color="#a82006" stop-opacity="0.04"/>
       <stop offset="100%" stop-color="#9e1804" stop-opacity="0"/>
     </linearGradient>
     <radialGradient id="beamGroundPool" cx="50%" cy="50%" r="50%">
@@ -550,11 +605,11 @@ def render_svg(b64_img: str, mode: str) -> str:
   <style>
     /* Eerie Moonlight Shimmer (synced with primary 83s moon-occluding cloud bank) */
     @keyframes moonPulse {{
-      0%, 14% {{ opacity: 0.90; transform: scale(1.04); }}
+      0%, 14% {{ opacity: 0.91; transform: scale(1.045); }}
       34% {{ opacity: 0.42; transform: scale(0.95); }}
       48% {{ opacity: 0.28; transform: scale(0.92); }}
       64% {{ opacity: 0.78; transform: scale(1.02); }}
-      82%, 100% {{ opacity: 0.92; transform: scale(1.05); }}
+      82%, 100% {{ opacity: 0.91; transform: scale(1.045); }}
     }}
     @keyframes moonRaysOcclusion {{
       0%, 16% {{ opacity: 0.96; }}
@@ -619,25 +674,41 @@ def render_svg(b64_img: str, mode: str) -> str:
     .cloud-mid-1 {{ animation: cloudMidStrata 109s linear infinite -29s; }}
     .cloud-mid-2 {{ animation: cloudMidStrata 131s linear infinite -47s; }}
 
-    /* Faint Slow-Rising Mount Doom Volcanic Ash Plume */
+    /* Subtle Slow-Rising Mount Doom Volcanic Ash Plume (drifting up-left with painted smoke) and Sky Ash Flakes */
     @keyframes ashRiseA {{
       0% {{ transform: translate(0px, 0px) scale(0.72); opacity: 0; }}
-      18% {{ opacity: 0.68; }}
-      50% {{ transform: translate(22px, -68px) scale(1.38); opacity: 0.52; }}
-      80% {{ transform: translate(58px, -124px) scale(1.95); opacity: 0.24; }}
-      100% {{ transform: translate(88px, -162px) scale(2.35); opacity: 0; }}
+      18% {{ opacity: 0.72; }}
+      50% {{ transform: translate(-28px, -68px) scale(1.38); opacity: 0.56; }}
+      80% {{ transform: translate(-58px, -128px) scale(1.92); opacity: 0.26; }}
+      100% {{ transform: translate(-82px, -172px) scale(2.30); opacity: 0; }}
     }}
     @keyframes ashRiseB {{
       0% {{ transform: translate(0px, 0px) scale(0.68); opacity: 0; }}
-      20% {{ opacity: 0.62; }}
-      52% {{ transform: translate(-12px, -62px) scale(1.32); opacity: 0.46; }}
-      82% {{ transform: translate(26px, -118px) scale(1.88); opacity: 0.20; }}
-      100% {{ transform: translate(52px, -155px) scale(2.28); opacity: 0; }}
+      20% {{ opacity: 0.65; }}
+      52% {{ transform: translate(-18px, -64px) scale(1.32); opacity: 0.48; }}
+      82% {{ transform: translate(-48px, -122px) scale(1.85); opacity: 0.22; }}
+      100% {{ transform: translate(-72px, -165px) scale(2.22); opacity: 0; }}
+    }}
+    @keyframes ashFlakeA {{
+      0% {{ transform: translate(0px, 0px) scale(0.8); opacity: 0; }}
+      16% {{ opacity: 0.42; }}
+      52% {{ transform: translate(-36px, 54px) scale(1.0); opacity: 0.36; }}
+      84% {{ opacity: 0.22; }}
+      100% {{ transform: translate(-78px, 118px) scale(0.75); opacity: 0; }}
+    }}
+    @keyframes ashFlakeB {{
+      0% {{ transform: translate(0px, 0px) scale(0.75); opacity: 0; }}
+      18% {{ opacity: 0.38; }}
+      50% {{ transform: translate(-24px, 46px) scale(0.95); opacity: 0.32; }}
+      82% {{ opacity: 0.18; }}
+      100% {{ transform: translate(-62px, 104px) scale(0.7); opacity: 0; }}
     }}
     .ash-a {{ animation: ashRiseA 23s ease-out infinite; }}
     .ash-b {{ animation: ashRiseB 29s ease-out infinite; }}
+    .flake-a {{ animation: ashFlakeA 23s linear infinite; }}
+    .flake-b {{ animation: ashFlakeB 29s linear infinite; }}
 
-    /* Mount Doom Caldera, Flickering Cracks and Oozing Lava */
+    /* Mount Doom Caldera, Breathing Magma Cracks and Oozing Lava */
     @keyframes calderaBreathe {{
       0%, 100% {{ opacity: 0.48; transform: scale(0.96); }}
       30% {{ opacity: 0.85; transform: scale(1.05); }}
@@ -645,32 +716,25 @@ def render_svg(b64_img: str, mode: str) -> str:
       78% {{ opacity: 0.96; transform: scale(1.08); }}
     }}
     @keyframes crackFlicker1 {{
-      0%, 18%, 100% {{ opacity: 0.14; }}
-      22% {{ opacity: {crack_hi[0]:.2f}; }}
-      26% {{ opacity: 0.26; }}
-      31% {{ opacity: {crack_hi[1]:.2f}; }}
-      42% {{ opacity: 0.18; }}
-      68% {{ opacity: 0.16; }}
-      74% {{ opacity: {crack_hi[2]:.2f}; }}
-      82% {{ opacity: 0.14; }}
+      0%, 16%, 100% {{ opacity: 0.14; }}
+      32% {{ opacity: {crack_hi[0]:.2f}; }}
+      48% {{ opacity: 0.20; }}
+      68% {{ opacity: {crack_hi[1]:.2f}; }}
+      84% {{ opacity: 0.14; }}
     }}
     @keyframes crackFlicker2 {{
-      0%, 35%, 100% {{ opacity: 0.12; }}
-      41% {{ opacity: {crack_hi[3]:.2f}; }}
-      46% {{ opacity: 0.28; }}
-      52% {{ opacity: {crack_hi[4]:.2f}; }}
-      62% {{ opacity: 0.15; }}
-      86% {{ opacity: {crack_hi[5]:.2f}; }}
-      93% {{ opacity: 0.13; }}
+      0%, 24%, 100% {{ opacity: 0.12; }}
+      42% {{ opacity: {crack_hi[3]:.2f}; }}
+      58% {{ opacity: 0.18; }}
+      76% {{ opacity: {crack_hi[4]:.2f}; }}
+      92% {{ opacity: 0.12; }}
     }}
     @keyframes crackFlicker3 {{
-      0%, 10%, 58%, 100% {{ opacity: 0.10; }}
-      16% {{ opacity: {crack_hi[6]:.2f}; }}
-      24% {{ opacity: 0.19; }}
+      0%, 14%, 100% {{ opacity: 0.10; }}
+      30% {{ opacity: {crack_hi[6]:.2f}; }}
+      46% {{ opacity: 0.16; }}
       66% {{ opacity: {crack_hi[7]:.2f}; }}
-      72% {{ opacity: 0.26; }}
-      78% {{ opacity: {crack_hi[8]:.2f}; }}
-      88% {{ opacity: 0.12; }}
+      84% {{ opacity: 0.10; }}
     }}
     @keyframes lavaOoze1 {{
       from {{ stroke-dashoffset: 180; }}
@@ -681,16 +745,16 @@ def render_svg(b64_img: str, mode: str) -> str:
       to {{ stroke-dashoffset: 0; }}
     }}
     .caldera-glow-1 {{ transform-origin: 278px 242px; animation: calderaBreathe 8.3s ease-in-out infinite -1.1s; }}
-    .caldera-glow-2 {{ transform-origin: 282px 252px; animation: calderaBreathe 5.9s ease-in-out infinite -2.3s; }}
-    .crack-1 {{ animation: crackFlicker1 8.3s ease-in-out infinite -1.7s; }}
+    .caldera-glow-2 {{ transform-origin: 282px 252px; animation: calderaBreathe 5.3s ease-in-out infinite -2.3s; }}
+    .crack-1 {{ animation: crackFlicker1 9.7s ease-in-out infinite -1.7s; }}
     .crack-2 {{ animation: crackFlicker2 11.3s ease-in-out infinite -3.1s; }}
     .crack-3 {{ animation: crackFlicker3 13.7s ease-in-out infinite -5.9s; }}
     .crack-4 {{ animation: crackFlicker1 17.3s ease-in-out infinite -4.2s; }}
-    .lava-stream-1 {{ stroke-dasharray: 28 32 14 26 22 58; animation: lavaOoze1 19s linear infinite -5.3s; }}
-    .lava-stream-2 {{ stroke-dasharray: 20 26 12 22 18 42; animation: lavaOoze2 23s linear infinite -11.7s; }}
-    .lava-stream-3 {{ stroke-dasharray: 16 24 10 20 14 56; animation: lavaOoze2 29s linear infinite -17.2s; }}
+    .lava-stream-1 {{ stroke-dasharray: 12 34 8 42 10 74; animation: lavaOoze1 19s linear infinite -5.3s; }}
+    .lava-stream-2 {{ stroke-dasharray: 10 32 6 38 8 46; animation: lavaOoze2 23s linear infinite -11.7s; }}
+    .lava-stream-3 {{ stroke-dasharray: 8 36 6 40 8 42; animation: lavaOoze2 29s linear infinite -17.2s; }}
 
-    /* Eye of Sauron and Slow Sweeping Volumetric Beam */
+    /* Eye of Sauron and Wide, Ground-Locked Volumetric Searchlight Sweep (53s cycle, ~50% visible, 33deg arc across plains) */
     @keyframes eyeCoronaPulse {{
       0%, 100% {{ opacity: 0.76; transform: scale(0.95); }}
       40% {{ opacity: 1; transform: scale(1.07); }}
@@ -701,34 +765,34 @@ def render_svg(b64_img: str, mode: str) -> str:
       50% {{ transform: scaleX(0.76) scaleY(1.05); }}
     }}
     @keyframes pupilGaze {{
-      0%, 20% {{ transform: translateX(2.4px); }}
-      27% {{ transform: translateX(1.8px); }}
-      54% {{ transform: translateX(-3.0px); }}
-      64% {{ transform: translateX(-2.4px); }}
-      82% {{ transform: translateX(1.6px); }}
-      90%, 100% {{ transform: translateX(2.4px); }}
+      0%, 34% {{ transform: translateX(2.4px); }}
+      42% {{ transform: translateX(1.8px); }}
+      62% {{ transform: translateX(-3.2px); }}
+      71% {{ transform: translateX(-1.4px); }}
+      81% {{ transform: translateX(1.6px); }}
+      88%, 100% {{ transform: translateX(2.4px); }}
     }}
     @keyframes eyeSweep {{
-      0%, 20% {{ opacity: 0.04; transform: rotate(-16deg); }}
-      27% {{ opacity: {beam_peaks[0]:.2f}; transform: rotate(-12deg); }}
-      54% {{ opacity: {beam_peaks[1]:.2f}; transform: rotate(22deg); }}
-      64% {{ opacity: {beam_peaks[2]:.2f}; transform: rotate(18deg); }}
-      82% {{ opacity: {beam_peaks[3]:.2f}; transform: rotate(-10deg); }}
-      90%, 100% {{ opacity: 0.04; transform: rotate(-16deg); }}
+      0%, 34% {{ opacity: 0; transform: rotate(-22deg); }}
+      42% {{ opacity: {beam_peaks[0]:.2f}; transform: rotate(-18deg); }}
+      62% {{ opacity: {beam_peaks[1]:.2f}; transform: rotate(11deg); }}
+      71% {{ opacity: {beam_peaks[2]:.2f}; transform: rotate(4deg); }}
+      81% {{ opacity: {beam_peaks[3]:.2f}; transform: rotate(-15deg); }}
+      88%, 100% {{ opacity: 0; transform: rotate(-22deg); }}
     }}
     @keyframes groundPoolSweep {{
-      0%, 20% {{ opacity: 0; transform: translate(760px, 600px) scale(0.8); }}
-      27% {{ opacity: {pool_peaks[0]:.2f}; transform: translate(710px, 610px) scale(1); }}
-      54% {{ opacity: {pool_peaks[1]:.2f}; transform: translate(310px, 595px) scale(1.25); }}
-      64% {{ opacity: {pool_peaks[2]:.2f}; transform: translate(365px, 605px) scale(1.15); }}
-      82% {{ opacity: {pool_peaks[3]:.2f}; transform: translate(690px, 615px) scale(0.95); }}
-      90%, 100% {{ opacity: 0; transform: translate(760px, 600px) scale(0.8); }}
+      0%, 34% {{ opacity: 0; transform: translate(809px, 602px) scale(0.82); }}
+      42% {{ opacity: {pool_peaks[0]:.2f}; transform: translate(765px, 604px) scale(0.92); }}
+      62% {{ opacity: {pool_peaks[1]:.2f}; transform: translate(219px, 602px) scale(1.26); }}
+      71% {{ opacity: {pool_peaks[2]:.2f}; transform: translate(415px, 602px) scale(1.12); }}
+      81% {{ opacity: {pool_peaks[3]:.2f}; transform: translate(729px, 604px) scale(0.94); }}
+      88%, 100% {{ opacity: 0; transform: translate(809px, 602px) scale(0.82); }}
     }}
-    .eye-corona {{ transform-origin: 1054px 122px; animation: eyeCoronaPulse 5.9s ease-in-out infinite -1.7s; }}
-    .eye-pupil-gaze {{ animation: pupilGaze 37s ease-in-out infinite -9.5s; }}
+    .eye-corona {{ transform-origin: 1054px 122px; animation: eyeCoronaPulse 6.7s ease-in-out infinite -1.7s; }}
+    .eye-pupil-gaze {{ animation: pupilGaze 53s ease-in-out infinite -20s; }}
     .eye-pupil {{ transform-origin: 1054px 122px; animation: pupilBreathe 7.1s ease-in-out infinite -2.4s; }}
-    .eye-beam {{ transform-origin: 1054px 122px; animation: eyeSweep 37s ease-in-out infinite -9.5s; }}
-    .beam-pool {{ animation: groundPoolSweep 37s ease-in-out infinite -9.5s; }}
+    .eye-beam {{ transform-origin: 1054px 122px; animation: eyeSweep 53s ease-in-out infinite -20s; }}
+    .beam-pool {{ animation: groundPoolSweep 53s ease-in-out infinite -20s; }}
 
     /* Floating Embers (mid-rise S-curve wind sway) */
     @keyframes emberRise1 {{
@@ -775,11 +839,11 @@ def render_svg(b64_img: str, mode: str) -> str:
       65% {{ opacity: 0.74; transform: scale(0.96); }}
     }}
     @keyframes patrolAMarch {{
-      0%, 18% {{ transform: translate(310px, 608px); opacity: 0.92; }}
-      82% {{ transform: translate(585px, 622px); opacity: 0.92; }}
-      92% {{ transform: translate(605px, 623px); opacity: 0; }}
-      95% {{ transform: translate(310px, 608px); opacity: 0; }}
-      100% {{ transform: translate(310px, 608px); opacity: 0.92; }}
+      0%, 14% {{ transform: translate(240px, 578px); opacity: 0.95; }}
+      82% {{ transform: translate(620px, 594px); opacity: 0.95; }}
+      92% {{ transform: translate(642px, 595px); opacity: 0; }}
+      95% {{ transform: translate(240px, 578px); opacity: 0; }}
+      100% {{ transform: translate(240px, 578px); opacity: 0.95; }}
     }}
     @keyframes patrolBMarch {{
       0% {{ transform: translate(765px, 524px); opacity: 0; }}
@@ -807,11 +871,12 @@ def render_svg(b64_img: str, mode: str) -> str:
       .cloud-moon-b {{ transform: translateX(210px); opacity: 0.60; }}
       .cloud-mid-1 {{ transform: translateX(180px); opacity: 0.45; }}
       .cloud-mid-2 {{ transform: translateX(760px); opacity: 0.42; }}
-      .ash-a, .ash-b {{ opacity: 0.30; transform: translate(24px, -55px) scale(1.25); }}
+      .ash-a, .ash-b {{ opacity: 0.36; transform: translate(-24px, -55px) scale(1.25); }}
+      .flake-a, .flake-b {{ opacity: 0.24; transform: none; }}
       .crack-1, .crack-2, .crack-3, .crack-4 {{ opacity: {crack_rm:.2f}; }}
       .ember-e1, .ember-e2, .ember-e3 {{ opacity: 0; }}
-      .eye-beam {{ opacity: {beam_rm:.2f}; transform: rotate(8deg); }}
-      .beam-pool {{ opacity: {pool_rm:.2f}; transform: translate(480px, 600px); }}
+      .eye-beam {{ opacity: {beam_rm:.2f}; transform: rotate(-4deg); }}
+      .beam-pool {{ opacity: {pool_rm:.2f}; transform: translate(571px, 602px); }}
       .patrol-a-march {{ transform: translate(420px, 614px); opacity: 0.9; }}
       {patrol_a_rm}
       .patrol-b-march {{ transform: translate(600px, 518px); opacity: 0.75; }}{patrol_c_rm}
@@ -828,11 +893,13 @@ def render_svg(b64_img: str, mode: str) -> str:
     <!-- 2. Eerie Moonlight Halo and Streaming Volumetric God-Rays -->
     <g id="moonlight-fx" class="moon-rays-wrap" style="mix-blend-mode:screen">
       <circle cx="495" cy="168" r="145" fill="url(#moonHaloGrad)" class="moon-halo"/>
-      <polygon points="462,188 532,195 660,590 485,595" fill="url(#moonRay1)" class="ray-a" filter="url(#blurSoft)"/>
-      <polygon points="485,180 545,188 795,565 655,580" fill="url(#moonRay1)" class="ray-b" filter="url(#blurSoft)"/>
-      <polygon points="445,192 490,196 420,575 290,560" fill="url(#moonRay2)" class="ray-c" filter="url(#blurSoft)"/>
-      <g opacity="0.65">
-        <polygon points="512,186 558,194 915,525 815,545" fill="url(#moonRay1)" class="ray-b" filter="url(#blurSoft)"/>
+      <g filter="url(#blurSoft)">
+        <polygon points="462,188 532,195 660,590 485,595" fill="url(#moonRay1)" class="ray-a"/>
+        <polygon points="485,180 545,188 795,565 655,580" fill="url(#moonRay1)" class="ray-b"/>
+        <polygon points="445,192 490,196 420,575 290,560" fill="url(#moonRay2)" class="ray-c"/>
+        <g opacity="0.65">
+          <polygon points="512,186 558,194 915,525 815,545" fill="url(#moonRay1)" class="ray-b" style="animation-duration:31s;animation-delay:-21s"/>
+        </g>
       </g>
     </g>
 
@@ -914,51 +981,49 @@ def render_svg(b64_img: str, mode: str) -> str:
       {ash_xml}
     </g>
 
-    <!-- 4. Mount Doom: Pulsing Caldera, Flickering Magma Cracks and Oozing Lava -->
+    <!-- 4. Mount Doom: Pulsing Caldera, Breathing Magma Cracks and Natural Lava Veins -->
     <g id="mount-doom-fx" style="mix-blend-mode:screen">
       <ellipse cx="278" cy="242" rx="76" ry="54" fill="url(#calderaGlow)" class="caldera-glow-1"/>
-      <g opacity="0.65">
-        <ellipse cx="282" cy="252" rx="28" ry="18" fill="#ff7820" class="caldera-glow-2" filter="url(#blurMed)"/>
-      </g>
+      <ellipse cx="282" cy="252" rx="34" ry="22" fill="url(#calderaCoreGlow)" class="caldera-glow-2"/>
 
-      <!-- Main right-flank lava river -->
-      <path d="M 282 252 C 287 268, 294 282, 306 298 C 318 314, 336 330, 341 348 C 345 364, 336 382, 326 398"
-            fill="none" stroke="#ff3808" stroke-width="6.5" stroke-linecap="round" opacity="0.52" filter="url(#blurGlow)"/>
-      <path d="M 282 252 C 287 268, 294 282, 306 298 C 318 314, 336 330, 341 348 C 345 364, 336 382, 326 398"
-            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="2.6" stroke-linecap="round" class="lava-stream-1" filter="url(#blurTight)"/>
+      <!-- Main right-flank painted lava vein (irregular jittered polyline) -->
+      <path d="M 284 252 L 289 264 L 292 276 L 301 288 L 308 302 L 319 314 L 328 328 L 338 342 L 341 356 L 335 370 L 328 384"
+            fill="none" stroke="#d92a06" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" opacity="0.26" filter="url(#blurGlow)"/>
+      <path d="M 284 252 L 289 264 L 292 276 L 301 288 L 308 302 L 319 314 L 328 328 L 338 342 L 341 356 L 335 370 L 328 384"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" class="lava-stream-1"/>
 
-      <!-- Secondary central-left lava ooze -->
-      <path d="M 274 256 C 266 274, 256 292, 242 314 C 228 336, 214 358, 198 386"
-            fill="none" stroke="#e62806" stroke-width="5.5" stroke-linecap="round" opacity="0.42" filter="url(#blurGlow)"/>
-      <path d="M 274 256 C 266 274, 256 292, 242 314 C 228 336, 214 358, 198 386"
-            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="2.1" stroke-linecap="round" class="lava-stream-2" filter="url(#blurTight)"/>
+      <!-- Short upper-caldera trickle -->
+      <path d="M 276 254 L 270 268 L 265 280 L 258 294"
+            fill="none" stroke="#cc2406" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.22" filter="url(#blurGlow)"/>
+      <path d="M 276 254 L 270 268 L 265 280 L 258 294"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" class="lava-stream-2"/>
 
-      <!-- Far-left slow lava seep -->
-      <path d="M 218 292 C 204 312, 184 334, 168 358 C 156 376, 146 392, 134 410"
-            fill="none" stroke="#d92206" stroke-width="5.0" stroke-linecap="round" opacity="0.38" filter="url(#blurGlow)"/>
-      <path d="M 218 292 C 204 312, 184 334, 168 358 C 156 376, 146 392, 134 410"
-            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="1.9" stroke-linecap="round" class="lava-stream-3" filter="url(#blurTight)"/>
+      <!-- Far-left ridge lava seep -->
+      <path d="M 212 296 L 202 310 L 194 322 L 182 336 L 174 348 L 164 362 L 154 374 L 146 388"
+            fill="none" stroke="#c82206" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" opacity="0.22" filter="url(#blurGlow)"/>
+      <path d="M 212 296 L 202 310 L 194 322 L 182 336 L 174 348 L 164 362 L 154 374 L 146 388"
+            fill="none" stroke="url(#lavaFlowGrad)" stroke-width="1.15" stroke-linecap="round" stroke-linejoin="round" class="lava-stream-3"/>
 
-      <!-- Flickering internal magma cracks through basalt rock -->
+      <!-- Breathing internal magma cracks through basalt rock -->
       <g class="crack-1">
-        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#ff3808" stroke-width="6" stroke-linecap="round" filter="url(#blurGlow)"/>
-        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#ffae42" stroke-width="1.6" stroke-linecap="round" filter="url(#blurTight)"/>
+        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#e83008" stroke-width="4" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 192 318 L 176 340 L 164 352 L 154 374" fill="none" stroke="#ff9a36" stroke-width="1.2" stroke-linecap="round"/>
       </g>
       <g class="crack-2">
-        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#ff3c0a" stroke-width="6.5" stroke-linecap="round" filter="url(#blurGlow)"/>
-        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#ffc054" stroke-width="1.8" stroke-linecap="round" filter="url(#blurTight)"/>
+        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#e8340a" stroke-width="4.2" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 314 316 L 328 334 L 340 348 L 336 368" fill="none" stroke="#ffa842" stroke-width="1.3" stroke-linecap="round"/>
       </g>
       <g class="crack-3">
-        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#ff3408" stroke-width="5.5" stroke-linecap="round" filter="url(#blurGlow)"/>
-        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#ffa838" stroke-width="1.5" stroke-linecap="round" filter="url(#blurTight)"/>
+        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#e02c08" stroke-width="3.8" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 278 416 L 266 430 L 252 442" fill="none" stroke="#ff9430" stroke-width="1.15" stroke-linecap="round"/>
       </g>
       <g class="crack-4">
-        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#ff2e06" stroke-width="5" stroke-linecap="round" filter="url(#blurGlow)"/>
-        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#ff9a2e" stroke-width="1.4" stroke-linecap="round" filter="url(#blurTight)"/>
+        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#d82806" stroke-width="3.5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 244 334 L 236 356 L 222 374" fill="none" stroke="#ff8c28" stroke-width="1.1" stroke-linecap="round"/>
       </g>
       <g class="crack-2" style="animation-delay:-5.5s">
-        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#e82606" stroke-width="5" stroke-linecap="round" filter="url(#blurGlow)"/>
-        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#ff8e28" stroke-width="1.3" stroke-linecap="round" filter="url(#blurTight)"/>
+        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#d42406" stroke-width="3.5" stroke-linecap="round" filter="url(#blurGlow)"/>
+        <path d="M 358 362 L 372 384 L 388 398" fill="none" stroke="#ff8424" stroke-width="1.1" stroke-linecap="round"/>
       </g>
     </g>
 
@@ -966,8 +1031,8 @@ def render_svg(b64_img: str, mode: str) -> str:
     <g id="eye-sweep-fx" style="mix-blend-mode:screen">
       <ellipse cx="0" cy="0" rx="145" ry="38" fill="url(#beamGroundPool)" class="beam-pool"/>
       <g class="eye-beam">
-        <polygon points="1054,122 340,565 560,720" fill="url(#eyeBeamWide)" filter="url(#blurSoft)"/>
-        <polygon points="1054,122 415,610 495,675" fill="url(#eyeBeamCore)" filter="url(#blurMed)"/>
+        <polygon points="1054,122 300,596 476,800" fill="url(#eyeBeamWide)" filter="url(#blurSoft)"/>
+        <polygon points="1054,122 354,659 422,737" fill="url(#eyeBeamCore)" filter="url(#blurMed)"/>
       </g>
     </g>
 
